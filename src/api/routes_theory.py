@@ -1023,10 +1023,13 @@ def get_share_summary(
     incorrect = session.get("incorrect_count", 0)
     pct = round((correct / total * 100), 1) if total > 0 else 0.0
 
+    ticket_num = int(session["category_id"]) if (session.get("session_type") == "BILET" and session.get("category_id")) else None
+
     return {
         "ok": True,
         "session_id": session_id,
         "session_type": session.get("session_type", "EXAM"),
+        "ticket_number": ticket_num,
         "total_questions": total,
         "correct_count": correct,
         "incorrect_count": incorrect,

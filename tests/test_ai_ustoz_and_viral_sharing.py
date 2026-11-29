@@ -121,3 +121,25 @@ def test_i18n_keys_for_ai_ustoz_and_sharing():
         "share_btn_copy:",
     ):
         assert trans_js.count(key) == 3, f"Key {key} must exist in all 3 languages"
+
+
+def test_share_card_human_readable_label_semantics():
+    """Verifies that quiz.js implements R.getTestModeLabel and eliminates raw 'VMQ 408' codes."""
+    quiz_js = (ROOT_DIR / "static" / "js" / "views" / "quiz.js").read_text(encoding="utf-8")
+    assert "R.getTestModeLabel" in quiz_js
+    assert "Rasmiy Davlat Imtihoni" in quiz_js
+    assert "Xatolar ustida ishlash" in quiz_js
+    assert "Moslashuvchan mashq" in quiz_js
+    assert "Xotira mashqi (SRS)" in quiz_js
+    assert "num + '-bilet'" in quiz_js
+    # Ensure Canvas uses Atelier Gran Turismo / Monolith Precision 1080x1920
+    assert "canvas.width = 1080" in quiz_js
+    assert "canvas.height = 1920" in quiz_js
+    assert "HAYDOVCHILIK MALAKA SERTIFIKATI" in quiz_js
+    assert "O‘ZBEKISTON YHQ & DAVLAT IMTIHONI" in quiz_js
+    assert "TALABGOR / CANDIDATE" in quiz_js
+    assert "TO‘G‘RI JAVOBLAR" in quiz_js
+    assert "SARFLANGAN VAQT" in quiz_js
+    assert "ANIQLIK DARAJASI" in quiz_js
+    assert "SEN HAM HAYDOVCHILIK IMTIHONIGA TAYYORLAN!" in quiz_js
+

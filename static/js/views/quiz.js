@@ -481,14 +481,15 @@
         await R.refreshProfileSnapshot();
         R.loadAnalyticsAsync();
       }
-      R.renderResults(fin, qz.ticketNumber);
+      const catName = qz.categoryName || (qz.questions && qz.questions[0] && qz.questions[0].category_name) || null;
+      R.renderResults(fin, qz.ticketNumber, catName);
     } catch (err) {
       R.showToast(err.message || R.t('ai_generic_error'));
       R.navigateTo('home');
     }
   };
 
-  R.renderResults = function (fin, ticketNum) {
+  R.renderResults = function (fin, ticketNum, catName) {
     const root = document.getElementById('view-results');
     if (!root) return;
     R.showViewContainer('view-results');
@@ -542,13 +543,13 @@
       (breakdownHtml ? '<section class="surface-card"><h3 class="section-heading"><span>' + R.escHtml(R.t('res_category_breakdown')) + '</span></h3>' + breakdownHtml + '</section>' : '');
 
     document.getElementById('res-share-btn')?.addEventListener('click', function () {
-      R.openResultShareModal(fin, ticketNum);
+      R.openResultShareModal(fin, ticketNum, catName);
     });
     document.getElementById('res-review-btn')?.addEventListener('click', function () {
       R.openSessionReviewModal(fin.session_id);
     });
     document.getElementById('res-retake-btn')?.addEventListener('click', function () {
-      R.startSession({ session_type: fin.session_type, ticket_number: ticketNum });
+      R.startSession({ session_type: fin.session_type, ticket_number: ticketNum, category_id: fin.category_id });
     });
     document.getElementById('res-home-btn')?.addEventListener('click', function () {
       R.navigateTo('home');
@@ -672,21 +673,76 @@
     } catch (e) {}
   }
 
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = String(text || '').split(' ');
+    let line = '';
+    let curY = y;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words[n] + ' ';
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, curY);
+  }
+
   R.getTestModeLabel = function (type, ticketNum, catName) {
-    if (type === 'BILET') return (R.t('tab_tickets') || 'Bilet') + ' #' + (ticketNum || 1);
-    if (type === 'EXAM') return R.t('cockpit_live_badge') || 'Davlat Imtihoni';
-    if (type === 'CATEGORY') return catName || R.t('tab_topics') || 'Mavzuli test';
-    if (type === 'MISTAKES') return R.t('tile_mistakes_title') || 'Xatolar Banki';
-    if (type === 'SRS') return 'SuperMemo-2 Mashq';
-    if (type === 'ADAPTIVE') return R.t('adaptive_title') || 'Moslashuvchan Test';
-    return R.t('quiz_custom_title') || 'Aralash Test';
+    const rawType = String(type || '').toUpperCase().trim();
+
+    // Check if type itself contains ticket number or if ticketNum is provided
+    let num = ticketNum;
+    if (!num) {
+      const match = rawType.match(/\d+/);
+      if (match) num = match[0];
+    }
+
+    if (rawType === 'BILET' || rawType.startsWith('TICKET') || (num && (rawType.includes('BILET') || rawType.includes('TICKET')))) {
+      return num ? num + '-bilet' : (R.t('tab_tickets') || 'Bilet');
+    }
+
+    if (rawType === 'EXAM' || rawType === 'OFFICIAL' || rawType.includes('EXAM')) {
+      return 'Rasmiy Davlat Imtihoni';
+    }
+
+    if (rawType === 'MISTAKES' || rawType.includes('MISTAKE') || rawType.includes('XATO')) {
+      return 'Xatolar ustida ishlash';
+    }
+
+    if (rawType === 'CATEGORY' || rawType === 'TOPIC' || catName) {
+      if (catName && typeof catName === 'string' && catName.trim()) {
+        const cleanCat = catName.trim();
+        if (!cleanCat.startsWith('CAT_') && !cleanCat.startsWith('VMQ_') && cleanCat !== '0') {
+          return 'Mavzuli: ' + cleanCat;
+        }
+      }
+      return 'Mavzuli test';
+    }
+
+    if (rawType === 'ADAPTIVE' || rawType.includes('ADAPT')) {
+      return 'Moslashuvchan mashq';
+    }
+
+    if (rawType === 'SRS' || rawType.includes('SRS')) {
+      return 'Xotira mashqi (SRS)';
+    }
+
+    if (num && !rawType.includes('CUSTOM')) {
+      return num + '-bilet';
+    }
+
+    return 'Aralash test';
   };
 
   R.getSafeUserName = function () {
     const u = R.state.user || {};
     if (u.first_name && u.first_name.trim()) return u.first_name.trim();
     if (u.username && u.username.trim()) return '@' + u.username.trim();
-    return 'RULLY Foydalanuvchisi';
+    return 'RULLY Talabgori';
   };
 
   function generateShareText(data) {
@@ -705,225 +761,438 @@
       '❌ Xatolar: ' + data.incorrect + ' ta\n' +
       '⏱ Sarflangan vaqt: ' + timeStr + '\n' +
       statusLine + '\n\n' +
-      'Sen ham o‘z bilimingni sinab ko‘r! 🚀\n' +
+      'Sen ham o‘z bilimingni sinab ko‘r! 🚗\n' +
       data.shareLink
     );
   }
 
+  /**
+   * Premium Editorial Automotive Result Card Generator (Atelier Gran Turismo)
+   * Resolution: 1080 x 1920 (9:16 Story format, razor-sharp 2K master)
+   * Telegram Story safe zones: top 180px and bottom 220px strictly honored.
+   */
   R.generateShareCardCanvas = function (data) {
     const canvas = document.createElement('canvas');
-    canvas.width = 720;
-    canvas.height = 1280;
+    canvas.width = 1080;
+    canvas.height = 1920;
     const ctx = canvas.getContext('2d');
     if (!ctx) return canvas;
 
-    // Background gradient: Obsidian luxury
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, 1280);
-    bgGrad.addColorStop(0, '#080c14');
-    bgGrad.addColorStop(0.5, '#0b1120');
-    bgGrad.addColorStop(1, '#0f172a');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 720, 1280);
-
-    const isPassed = Boolean(data.passed);
-    const accentColor = isPassed ? '#10b981' : '#38bdf8';
-
-    // Center radial cyber glow
-    const centerGlow = ctx.createRadialGradient(360, 480, 20, 360, 480, 280);
-    centerGlow.addColorStop(0, isPassed ? 'rgba(16,185,129,0.2)' : 'rgba(56,189,248,0.2)');
-    centerGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = centerGlow;
-    ctx.fillRect(0, 200, 720, 600);
-
-    // Top Brand Header
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, 40, 48, 640, 72, 16, true, true);
-
-    ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = accentColor;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('RULLY 3.0', 64, 84);
-
-    ctx.font = '600 13px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('HAYDOVCHILIK IMTIHONI', 208, 84);
-
-    ctx.textAlign = 'right';
-    ctx.font = '13px monospace';
-    ctx.fillStyle = '#64748b';
-    ctx.fillText(data.dateStr || '', 656, 84);
-    ctx.restore();
-
-    // User Announcement Card
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText(data.userName, 360, 156);
-
-    ctx.font = '500 17px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText(data.modeLabel + ' testini yakunladi', 360, 196);
-    ctx.restore();
-
-    // Digital Cockpit Speedometer Gauge (Center)
-    const cx = 360;
-    const cy = 440;
-    const radius = 155;
-    const startAngle = (150 * Math.PI) / 180;
-    const endAngle = (390 * Math.PI) / 180;
-    const totalArc = endAngle - startAngle;
-
-    // Track Arc
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, startAngle, endAngle, false);
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 22;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // Progress Arc
     const pct = Math.max(0, Math.min(100, Number(data.percentage || 0)));
-    const progressEnd = startAngle + totalArc * (pct / 100);
-    if (pct > 0) {
-      const arcGrad = ctx.createLinearGradient(cx - radius, cy, cx + radius, cy);
-      if (isPassed) {
-        arcGrad.addColorStop(0, '#10b981');
-        arcGrad.addColorStop(1, '#34d399');
-      } else {
-        arcGrad.addColorStop(0, '#0ea5e9');
-        arcGrad.addColorStop(1, '#38bdf8');
-      }
+    const isPassed = Boolean(data.passed);
+
+    // Dynamic automotive motivational palette & copy
+    let statusBadge = '● TAYYORGARLIK BOSQICHI';
+    let statusHeadline = 'Xatolar ustida ishlash vaqti!';
+    let statusSub = 'Zaif mavzularni AI Ustoz bilan tahlil qiling va qayta sinang.';
+    let primaryAccent = '#F59E0B'; // Amber
+    let secondaryAccent = '#FBBF24';
+    let glowColor = 'rgba(245, 158, 11, 0.08)';
+
+    if (pct >= 100) {
+      statusBadge = '★ MUKAMMAL NATIJA';
+      statusHeadline = 'Davlat imtihoniga 100% tayyorsiz!';
+      statusSub = 'Barcha savol va murakkab chorrahalar xatosiz topshirildi.';
+      primaryAccent = '#10B981'; // Emerald
+      secondaryAccent = '#34D399';
+      glowColor = 'rgba(16, 185, 129, 0.12)';
+    } else if (pct >= 90 || isPassed) {
+      statusBadge = '✓ IMTIHON TALABIGA JAVOB BERADI';
+      statusHeadline = 'A’lo darajadagi bilim va ishonch!';
+      statusSub = 'Rasmiy davlat imtihonidan birinchi urinishdayoq o‘tishga tayyorsiz.';
+      primaryAccent = '#10B981'; // Emerald
+      secondaryAccent = '#34D399';
+      glowColor = 'rgba(16, 185, 129, 0.10)';
+    } else if (pct >= 75) {
+      statusBadge = '⚡ YAXSHI TAYYORGARLIK';
+      statusHeadline = 'Yaxshi natija, marraga oz qoldi!';
+      statusSub = 'Bir nechta zaif mavzuni mustahkamlab, imtihonga kiring.';
+      primaryAccent = '#0EA5E9'; // Electric Sky
+      secondaryAccent = '#38BDF8';
+      glowColor = 'rgba(14, 165, 233, 0.08)';
+    }
+
+    // 1. Base Automotive Obsidian Canvas Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 1920);
+    bgGrad.addColorStop(0, '#06080D');
+    bgGrad.addColorStop(0.35, '#0B0F19');
+    bgGrad.addColorStop(0.7, '#070A11');
+    bgGrad.addColorStop(1, '#040609');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // 2. Subtle Radial Vignette Glow behind Performance Hero
+    const radialGlow = ctx.createRadialGradient(400, 700, 50, 400, 700, 550);
+    radialGlow.addColorStop(0, glowColor);
+    radialGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = radialGlow;
+    ctx.fillRect(0, 300, 1080, 800);
+
+    // 3. Technical CAD Grid Cues & Alignment Brackets (Subtle 0.025 Opacity)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.lineWidth = 1;
+    for (let gx = 120; gx < 1080; gx += 120) {
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, startAngle, progressEnd, false);
-      ctx.strokeStyle = arcGrad;
-      ctx.lineWidth = 22;
-      ctx.lineCap = 'round';
+      ctx.moveTo(gx, 180);
+      ctx.lineTo(gx, 1720);
+      ctx.stroke();
+    }
+    for (let gy = 200; gy < 1720; gy += 140) {
+      ctx.beginPath();
+      ctx.moveTo(60, gy);
+      ctx.lineTo(1020, gy);
       ctx.stroke();
     }
 
-    // Gauge Center Text
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '800 78px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(pct.toFixed(0) + '%', cx, cy - 14);
-
-    ctx.font = '700 24px monospace';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText(data.score + ' / ' + data.total, cx, cy + 46);
-    ctx.restore();
-
-    // Status Pill Badge below Gauge
-    ctx.save();
-    const pillY = 640;
-    const pillW = 380;
-    const pillH = 46;
-    const pillX = cx - pillW / 2;
-    ctx.fillStyle = isPassed ? 'rgba(16,185,129,0.16)' : 'rgba(56,189,248,0.16)';
-    ctx.strokeStyle = isPassed ? '#10b981' : '#38bdf8';
+    // Corner Alignment Brackets [ ]
+    const bracketSize = 18;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.lineWidth = 1.5;
-    roundRect(ctx, pillX, pillY, pillW, pillH, 23, true, true);
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = isPassed ? '#34d399' : '#7dd3fc';
-    ctx.fillText(isPassed ? '✓ IMTIHON TOPSHIRILDI' : '● TEST TUGALLANDI', cx, pillY + pillH / 2);
+    // Top-Left (60, 200)
+    ctx.beginPath();
+    ctx.moveTo(60, 200 + bracketSize); ctx.lineTo(60, 200); ctx.lineTo(60 + bracketSize, 200);
+    ctx.stroke();
+    // Top-Right (1020, 200)
+    ctx.beginPath();
+    ctx.moveTo(1020 - bracketSize, 200); ctx.lineTo(1020, 200); ctx.lineTo(1020, 200 + bracketSize);
+    ctx.stroke();
+    // Bottom-Left (60, 1680)
+    ctx.beginPath();
+    ctx.moveTo(60, 1680 - bracketSize); ctx.lineTo(60, 1680); ctx.lineTo(60 + bracketSize, 1680);
+    ctx.stroke();
+    // Bottom-Right (1020, 1680)
+    ctx.beginPath();
+    ctx.moveTo(1020 - bracketSize, 1680); ctx.lineTo(1020, 1680); ctx.lineTo(1020, 1680 - bracketSize);
+    ctx.stroke();
     ctx.restore();
 
-    // HUD Metrics 2x2 Grid (4 tiles)
-    const gridY = 720;
-    const tileW = 308;
-    const tileH = 100;
-    const col1X = 40;
-    const col2X = 372;
-    const row1Y = gridY;
-    const row2Y = gridY + 116;
+    // 4. Header Bar (Safe zone starts below y=180)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(60, 280);
+    ctx.lineTo(1020, 280);
+    ctx.stroke();
 
+    // Brand Wordmark Left
+    ctx.fillStyle = primaryAccent;
+    ctx.beginPath();
+    ctx.arc(80, 240, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '800 28px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('RULLY', 96, 240);
+
+    ctx.font = '700 16px "JetBrains Mono", monospace';
+    ctx.fillStyle = primaryAccent;
+    ctx.fillText('3.0', 198, 240);
+
+    // Right Header Tag
+    ctx.textAlign = 'right';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText('HAYDOVCHILIK MALAKA SERTIFIKATI', 1010, 232);
+
+    ctx.font = '500 11px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('O‘ZBEKISTON YHQ & DAVLAT IMTIHONI', 1010, 252);
+    ctx.restore();
+
+    // 5. Candidate Identity & Test Card (y = 310 to y = 470)
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#64748B';
+    ctx.fillText('TALABGOR / CANDIDATE', 70, 316);
+
+    ctx.font = '800 44px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillText(data.userName || 'Foydalanuvchi', 70, 342);
+
+    // Clean Human-Readable Test Pill Badge
+    const testModeText = String(data.modeLabel || 'Aralash test');
+    ctx.font = '700 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    const tagWidth = ctx.measureText(testModeText).width + 32;
+    const tagHeight = 34;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, 70, 406, tagWidth, tagHeight, 8, true, true);
+
+    ctx.fillStyle = '#E2E8F0';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(testModeText, 86, 406 + tagHeight / 2);
+
+    // Date & Time Stamp on the right
+    ctx.textAlign = 'right';
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(data.dateStr || new Date().toLocaleDateString('uz-UZ'), 1010, 350);
+
+    ctx.font = '500 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('ID: ' + (data.sessionId ? data.sessionId.slice(0, 10) : 'EXAM-OK'), 1010, 374);
+    ctx.restore();
+
+    // 6. HERO: Monolithic Percentage & Performance Box (y = 480 to y = 830)
+    ctx.save();
+    const heroY = 480;
+    const heroW = 960;
+    const heroH = 340;
+    const heroX = 60;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, heroX, heroY, heroW, heroH, 24, true, true);
+
+    // Giant Numerals Left
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '900 170px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(pct.toFixed(0) + '%', heroX + 40, heroY + 45);
+
+    // Fraction tag below / beside percentage
+    ctx.font = '700 24px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(data.score + ' / ' + data.total + ' SAVOL', heroX + 48, heroY + 245);
+
+    // Right Side: Motivational Callout
+    const rightColX = heroX + 490;
+
+    // Status Pill
+    ctx.font = '800 13px "JetBrains Mono", monospace';
+    const pillText = statusBadge;
+    const statusPillW = ctx.measureText(pillText).width + 28;
+    const statusPillH = 34;
+    ctx.fillStyle = isPassed ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)';
+    ctx.strokeStyle = primaryAccent;
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, rightColX, heroY + 45, statusPillW, statusPillH, 8, true, true);
+
+    ctx.fillStyle = secondaryAccent;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillText, rightColX + 14, heroY + 45 + statusPillH / 2);
+
+    // Headline
+    ctx.textBaseline = 'top';
+    ctx.font = '800 24px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#F8FAFC';
+    wrapText(ctx, statusHeadline, rightColX, heroY + 98, 420, 32);
+
+    // Subtext
+    ctx.font = '500 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#94A3B8';
+    wrapText(ctx, statusSub, rightColX, heroY + 172, 420, 22);
+    ctx.restore();
+
+    // 7. PRECISION HORIZONTAL TELEMETRY STRIP (y = 850 to y = 1100)
+    ctx.save();
+    const teleY = 850;
+    const teleW = 960;
+    const teleH = 240;
+    const teleX = 60;
+
+    ctx.fillStyle = 'rgba(11, 17, 32, 0.65)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, teleX, teleY, teleW, teleH, 24, true, true);
+
+    // Proportional Segmented Progress Track
+    const barX = teleX + 36;
+    const barY = teleY + 34;
+    const barW = teleW - 72; // 888px
+    const barH = 12;
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    roundRect(ctx, barX, barY, barW, barH, 6, true, false);
+
+    const totalQ = Math.max(1, Number(data.total || 1));
+    const correctW = Math.max(0, (Number(data.score || 0) / totalQ) * barW);
+    const incorrectW = Math.max(0, (Number(data.incorrect || 0) / totalQ) * barW);
+
+    if (correctW > 0) {
+      ctx.fillStyle = '#10B981';
+      roundRect(ctx, barX, barY, correctW, barH, { tl: 6, bl: 6, tr: incorrectW === 0 ? 6 : 0, br: incorrectW === 0 ? 6 : 0 }, true, false);
+    }
+    if (incorrectW > 0) {
+      ctx.fillStyle = '#F43F5E';
+      roundRect(ctx, barX + correctW, barY, incorrectW, barH, { tl: correctW === 0 ? 6 : 0, bl: correctW === 0 ? 6 : 0, tr: 6, br: 6 }, true, false);
+    }
+
+    // Official Passing Mark Indicator (90% Line)
+    const passMarkerX = barX + barW * 0.9;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(passMarkerX, barY - 4);
+    ctx.lineTo(passMarkerX, barY + barH + 4);
+    ctx.stroke();
+
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.textAlign = 'center';
+    ctx.fillText('90% O‘TISH CHEGARASI', passMarkerX, barY + barH + 18);
+
+    // 4 Editorial Telemetry Columns
     const mins = Math.floor(data.timeElapsedSeconds / 60);
     const secs = Math.floor(data.timeElapsedSeconds % 60);
     const timeStr = mins + ':' + String(secs).padStart(2, '0');
 
-    const tiles = [
-      { x: col1X, y: row1Y, label: 'TO‘G‘RI JAVOBLAR', val: data.score + ' ta', color: '#10b981' },
-      { x: col2X, y: row1Y, label: 'XATOLAR', val: data.incorrect + ' ta', color: '#f43f5e' },
-      { x: col1X, y: row2Y, label: 'SARFLANGAN VAQT', val: timeStr, color: '#38bdf8' },
-      { x: col2X, y: row2Y, label: 'TEST TURI', val: data.modeLabel, color: '#a855f7' }
+    const colWidth = barW / 4;
+    const colY = teleY + 95;
+
+    const metrics = [
+      { label: 'TO‘G‘RI JAVOBLAR', val: data.score + ' ta', color: '#10B981' },
+      { label: 'XATOLAR', val: data.incorrect + ' ta', color: data.incorrect > 0 ? '#F43F5E' : '#64748B' },
+      { label: 'SARFLANGAN VAQT', val: timeStr, color: '#F8FAFC' },
+      { label: 'ANIQLIK DARAJASI', val: pct.toFixed(0) + '%', color: primaryAccent }
     ];
 
-    tiles.forEach(function (tile) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.lineWidth = 1;
-      roundRect(ctx, tile.x, tile.y, tileW, tileH, 16, true, true);
+    metrics.forEach(function (m, idx) {
+      const cx = barX + idx * colWidth;
+
+      if (idx > 0) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, colY);
+        ctx.lineTo(cx, colY + 95);
+        ctx.stroke();
+      }
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.font = '700 12px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#64748b';
-      ctx.fillText(tile.label, tile.x + 20, tile.y + 18);
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748B';
+      ctx.fillText(m.label, cx + 22, colY + 12);
 
-      ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = tile.color;
-      ctx.fillText(tile.val, tile.x + 20, tile.y + 42);
-      ctx.restore();
+      ctx.font = '800 34px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = m.color;
+      ctx.fillText(m.val, cx + 22, colY + 38);
     });
+    ctx.restore();
 
-    // Viral Footer Box
+    // 8. ACCREDITATION & OFFICIAL LAW REFERENCE (y = 1115 to y = 1300)
     ctx.save();
-    const footY = 990;
-    const footW = 640;
-    const footH = 180;
-    const footX = 40;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+    const accY = 1115;
+    const accW = 960;
+    const accH = 170;
+    const accX = 60;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, accX, accY, accW, accH, 20, true, true);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.beginPath();
+    ctx.arc(accX + 50, accY + 85, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '22px system-ui';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🛡️', accX + 50, accY + 86);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '800 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillText('O‘ZBEKISTON RESPUBLIKASI YHQ STANDARTI', accX + 96, accY + 38);
+
+    ctx.font = '500 13px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#94A3B8';
+    wrapText(ctx, 'O‘zbekiston Respublikasi Vazirlar Mahkamasining 172-sonli qarori hamda DYHXX malaka imtihonlari mezonlari asosida ishlab chiqilgan.', accX + 96, accY + 68, 760, 20);
+
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#10B981';
+    ctx.fillText('✓ 1 327 TA RASMIY KANONIK SAVOL', accX + 96, accY + 124);
+    ctx.restore();
+
+    // 9. VIRAL BRAND MARKETING & STORY CALL-TO-ACTION (y = 1315 to y = 1630)
+    ctx.save();
+    const ctaY = 1315;
+    const ctaW = 960;
+    const ctaH = 300;
+    const ctaX = 60;
+
+    const ctaGrad = ctx.createLinearGradient(ctaX, ctaY, ctaX + ctaW, ctaY + ctaH);
+    ctaGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+    ctaGrad.addColorStop(1, 'rgba(6, 10, 18, 0.95)');
+    ctx.fillStyle = ctaGrad;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 1.5;
-    roundRect(ctx, footX, footY, footW, footH, 20, true, true);
+    roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 28, true, true);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.font = '600 14px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('O‘zbekiston Davlat YHXX Nazariy Imtihoniga Mukammal Tayyorgarlik', 360, footY + 24);
 
-    ctx.font = '800 22px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('Sen ham o‘z bilimingni sinab ko‘r! 🚀', 360, footY + 54);
+    ctx.font = '800 13px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillText('SEN HAM HAYDOVCHILIK IMTIHONIGA TAYYORLAN!', 540, ctaY + 36);
 
-    // QR / Link Button Banner
-    const btnW = 340;
-    const btnH = 46;
-    const btnX = 360 - btnW / 2;
-    const btnY = footY + 104;
-    ctx.fillStyle = accentColor;
-    roundRect(ctx, btnX, btnY, btnW, btnH, 23, true, false);
+    ctx.font = '800 30px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('Bilimingizni hoziroq sinab ko‘ring 🚗', 540, ctaY + 68);
 
-    ctx.font = 'bold 17px monospace';
-    ctx.fillStyle = '#090d16';
+    ctx.font = '500 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText('67 ta rasmiy bilet, barcha mavzular va sun’iy intellekt AI Ustoz', 540, ctaY + 116);
+
+    // Official Bot Handle Pill Button
+    const botPillW = 460;
+    const botPillH = 58;
+    const botPillX = 540 - botPillW / 2;
+    const botPillY = ctaY + 168;
+
+    const btnGrad = ctx.createLinearGradient(botPillX, botPillY, botPillX + botPillW, botPillY);
+    btnGrad.addColorStop(0, '#10B981');
+    btnGrad.addColorStop(1, '#059669');
+    ctx.fillStyle = btnGrad;
+    roundRect(ctx, botPillX, botPillY, botPillW, botPillH, 29, true, false);
+
+    ctx.font = '800 20px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#060B12';
     ctx.textBaseline = 'middle';
-    ctx.fillText('👉 t.me/rullybot', 360, btnY + btnH / 2);
+    ctx.fillText('👉 Telegram: @rully_uz_bot', 540, botPillY + botPillH / 2);
+
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#64748B';
+    ctx.fillText('MUTLAQO BEPUL VA 24/7 ISHLAYDI', 540, ctaY + 252);
+    ctx.restore();
+
+    // 10. Bottom Micro-Brand Stamp (Safe zone above y=1700)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('RULLY DIGITAL AUTOMOTIVE EDTECH • VERSION 3.0 • WWW.RULLY.UZ', 540, 1665);
     ctx.restore();
 
     return canvas;
   };
 
-  R.openResultShareModal = async function (fin, ticketNum) {
+  R.openResultShareModal = async function (fin, ticketNum, catName) {
     const modal = document.getElementById('result-share-modal');
     const body = document.getElementById('result-share-modal-body');
     if (!modal || !body) return;
 
+    const modeLabel = R.getTestModeLabel(fin.session_type, ticketNum || fin.ticket_number, catName || fin.category_name);
+
     const data = {
       sessionId: fin.session_id,
       sessionType: fin.session_type,
-      modeLabel: R.getTestModeLabel(fin.session_type, ticketNum),
+      modeLabel: modeLabel,
       score: Number(fin.correct_count || 0),
       total: Number(fin.total_questions || 0),
       incorrect: Number(fin.incorrect_count || 0),
@@ -933,7 +1202,7 @@
       timeElapsedSeconds: Number(fin.time_elapsed_seconds || 0),
       userName: R.getSafeUserName(),
       dateStr: new Date().toLocaleDateString('uz-UZ'),
-      shareLink: 'https://t.me/rullybot?start=res_' + encodeURIComponent(fin.session_id || 'exam')
+      shareLink: 'https://t.me/rully_uz_bot?start=res_' + encodeURIComponent(fin.session_id || 'exam')
     };
 
     body.innerHTML =
