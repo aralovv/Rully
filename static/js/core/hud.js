@@ -357,6 +357,22 @@
       '</div>';
     }
 
+    // AI Ustoz In-Question Explainer Callout
+    html += '<div class="surface-card ai-tutor-callout" style="background:linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(168,85,247,0.08) 100%);border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+      '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+        '<div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg, #6366f1, #a855f7);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(99,102,241,0.35);">' +
+          R.icon('sparkles', 'sm') +
+        '</div>' +
+        '<div style="min-width:0;">' +
+          '<div style="font-size:13px;font-weight:700;color:var(--text-primary);line-height:1.2;">' + R.escHtml(R.t('ai_question_explainer_title') || 'AI Ustoz tahlili') + '</div>' +
+          '<div style="font-size:11.5px;color:var(--text-secondary);line-height:1.3;margin-top:2px;">' + R.escHtml(R.t('ai_question_explainer_subtitle') || 'Bosqichma-bosqich qoidalar va to‘g‘ri javob tahlili') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary btn-sm font-mono" id="qdm-ai-explain-btn" style="background:linear-gradient(135deg, #6366f1, #8b5cf6);border:none;flex-shrink:0;padding:8px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(99,102,241,0.3);cursor:pointer;">' +
+        R.icon('sparkles', 'xs') + ' <span>' + R.escHtml(R.t('btn_explain_with_ai') || 'Tushuntirish') + '</span>' +
+      '</button>' +
+    '</div>';
+
     // Footer actions
     const isBookmarked = (q.is_bookmarked !== false);
     html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--border-color);">' +
@@ -376,6 +392,16 @@
       if (zoomImg && q.image_url) {
         zoomImg.addEventListener('click', function () {
           R.openLightbox(q.image_url, q.question_text);
+        });
+      }
+      const aiBtn = bodyEl.querySelector('#qdm-ai-explain-btn');
+      if (aiBtn) {
+        aiBtn.addEventListener('click', function () {
+          if (typeof R.openSavedQuestionAiExplanation === 'function') {
+            R.openSavedQuestionAiExplanation(q);
+          } else if (typeof R.openQuizAiDrawer === 'function') {
+            R.openQuizAiDrawer(q, q.correct_option_key, true);
+          }
         });
       }
       const bmBtn = bodyEl.querySelector('#qdm-toggle-bm-btn');

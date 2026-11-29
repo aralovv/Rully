@@ -164,11 +164,15 @@
       await streamAiRequest(
         {
           message: promptText,
-          session_id: ctx && ctx.canonical_id ? ('quiz_' + ctx.canonical_id) : 'quiz_drawer',
+          session_id: ctx && ctx.canonical_id ? ((ctx.is_saved_question ? 'saved_' : 'quiz_') + ctx.canonical_id) : 'quiz_drawer',
           language: R.state.lang,
           image_url: ctx ? ctx.image_url : null,
           canonical_id: ctx ? ctx.canonical_id : null,
-          question_context: ctx ? { selected_key: ctx.selected_key, is_correct: ctx.is_correct } : null
+          question_context: ctx ? {
+            selected_key: ctx.selected_key,
+            is_correct: ctx.is_correct,
+            is_saved_question: Boolean(ctx.is_saved_question)
+          } : null
         },
         {
           onDelta: function (chunk) {
@@ -230,12 +234,41 @@
     sendDrawerMessage(prompt);
   };
 
+  R.openSavedQuestionAiExplanation = function (q) {
+    if (R.state.isGuest) {
+      R.openGuestSyncModal();
+      return;
+    }
+    drawerCtx = {
+      canonical_id: q.canonical_id,
+      question_text: q.question_text,
+      image_url: q.image_url || null,
+      selected_key: q.correct_option_key || null,
+      is_correct: true,
+      is_saved_question: true
+    };
+    drawerMessages = [];
+    const drawer = document.getElementById('quiz-ai-drawer');
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+
+    const closeBtn = document.getElementById('btn-close-quiz-ai-drawer');
+    if (closeBtn) closeBtn.textContent = R.t('btn_modal_dismiss') || 'Yopish';
+
+    let prompt = R.t('ai_saved_question_prompt') || 'Ushbu saqlangan savolni bosqichma-bosqich tushuntirib bering: nima sababdan to‘g‘ri javob to‘g‘ri va boshqa variantlar nima uchun xato?';
+    prompt += '\n\n' + R.t('ai_question_prefix') + ': ' + (q.question_text || '').slice(0, 140);
+    sendDrawerMessage(prompt);
+  };
+
   R.closeQuizAiDrawer = function () {
     const drawer = document.getElementById('quiz-ai-drawer');
     if (drawer) {
       drawer.classList.remove('open');
       drawer.setAttribute('aria-hidden', 'true');
     }
+    const closeBtn = document.getElementById('btn-close-quiz-ai-drawer');
+    if (closeBtn) closeBtn.textContent = R.t('ai_drawer_close') || 'Testga qaytish';
   };
 
   document.getElementById('btn-close-quiz-ai-drawer')?.addEventListener('click', R.closeQuizAiDrawer);
@@ -252,7 +285,7 @@
   });
 
   R.askAiAboutQuestion = function (q, selectedKey, isCorrect) {
-    if (R.state.quiz && R.state.quiz.active && document.getElementById('quiz-ai-drawer')) {
+    if (document.getElementById('quiz-ai-drawer')) {
       R.openQuizAiDrawer(q, selectedKey, isCorrect);
       return;
     }

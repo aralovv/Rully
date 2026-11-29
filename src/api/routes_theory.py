@@ -5,6 +5,8 @@ Theory Exam and Category Practice API endpoints for RULLY Mini App.
 import os
 import json
 import time
+import base64
+import secrets
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
@@ -23,6 +25,8 @@ engine = AvtotestProductEngine(os.getenv("DB_PATH", "master_database.sqlite"))
 
 # 1. Categories cache (clears cleanly when engine or admin updates catalog_version)
 _categories_cache = BoundedTTLCache[str, Any](maxsize=16, ttl_seconds=300.0)
+# Ephemeral cache for rendered share card PNGs (24h TTL, zero DB writes, $0 cost)
+_share_cards_cache = BoundedTTLCache[str, bytes](maxsize=1000, ttl_seconds=86400.0)
 
 
 def invalidate_theory_caches(reload_engine: bool = True):
@@ -937,4 +941,99 @@ def check_public_diagnostic(
         "percentage": pct,
         "items": items,
     }
+
+
+# ==============================================================================
+# 20. Viral Result Sharing & Story Card Endpoints
+# ==============================================================================
+class UploadCardRequest(BaseModel):
+    session_id: Optional[str] = None
+    image_data: str = Field(..., max_length=5 * 1024 * 1024)
+    format: Optional[str] = "story_9_16"
+
+
+@router.post("/share/upload-card")
+def upload_share_card(
+    req: UploadCardRequest,
+    user: Dict[str, Any] = Depends(get_current_user),
+):
+    """
+    Accepts client-rendered high-res 9:16 Canvas PNG base64, stores in ephemeral
+    cache (24h TTL, max 1000 items), and returns public HTTPS image URL for TMA shareToStory.
+    """
+    raw = req.image_data.strip()
+    if raw.startswith("data:"):
+        parts = raw.split(",", 1)
+        if len(parts) == 2:
+            raw = parts[1]
+    try:
+        png_bytes = base64.b64decode(raw)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid base64 image data")
+
+    if len(png_bytes) < 64 or len(png_bytes) > 4 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image size out of allowed bounds (max 4MB)")
+
+    card_id = secrets.token_urlsafe(16)
+    _share_cards_cache.set(card_id, png_bytes)
+
+    return {
+        "ok": True,
+        "card_id": card_id,
+        "image_url": f"/api/share/card/{card_id}.png",
+        "share_url": f"https://t.me/rullybot?start=res_{card_id}",
+    }
+
+
+@router.get("/share/card/{card_id}.png")
+def get_share_card_image(card_id: str):
+    """
+    Public GET endpoint serving rendered PNG image for Telegram Story and Open Graph previews.
+    """
+    png_bytes = _share_cards_cache.get(card_id)
+    if not png_bytes:
+        raise HTTPException(status_code=404, detail="Card image not found or expired")
+    return Response(
+        content=png_bytes,
+        media_type="image/png",
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "Content-Disposition": f'inline; filename="rully_story_{card_id}.png"',
+        },
+    )
+
+
+@router.get("/share/summary/{session_id}")
+def get_share_summary(
+    session_id: str,
+    user: Dict[str, Any] = Depends(get_current_user),
+    db: BotDatabase = Depends(get_db),
+):
+    """
+    Returns sanitized session results summary for viral sharing without leaking PII.
+    """
+    session = db.get_session(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if session.get("user_id") != user["user_id"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Session belongs to another user")
+
+    total = session.get("total_questions", 0)
+    correct = session.get("correct_count", 0)
+    incorrect = session.get("incorrect_count", 0)
+    pct = round((correct / total * 100), 1) if total > 0 else 0.0
+
+    return {
+        "ok": True,
+        "session_id": session_id,
+        "session_type": session.get("session_type", "EXAM"),
+        "total_questions": total,
+        "correct_count": correct,
+        "incorrect_count": incorrect,
+        "percentage": pct,
+        "passed": session.get("status") == "COMPLETED" or pct >= 80.0,
+        "time_elapsed_seconds": session.get("time_spent", 0.0),
+        "user_name": user.get("first_name") or user.get("username") or "Talabgor",
+    }
+
 
