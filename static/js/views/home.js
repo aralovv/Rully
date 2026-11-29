@@ -168,7 +168,7 @@
       '<div class="surface-card" style="text-align:center;">' +
       '  <div class="brand-mark" style="width:48px;height:48px;font-size:22px;margin:0 auto 12px;">R</div>' +
       '  <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;">' + R.escHtml(R.t('web_gate_desc')) + '</p>' +
-      '  <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" class="btn btn-primary btn-block">' +
+      '  <a href="https://t.me/rullybot" target="_blank" rel="noopener" class="btn btn-primary btn-block">' +
       R.icon('telegram', 'sm') + '<span>' + R.escHtml(R.t('web_gate_btn')) + '</span>' +
       '  </a>' +
       '</div>';
@@ -260,7 +260,7 @@
         }).join('') +
         '  </div>' +
         '  <div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-        '    <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1;">' + R.icon('telegram', 'sm') + '<span>' + R.escHtml(R.t('guest_sync_tg')) + '</span></a>' +
+        '    <a href="https://t.me/rullybot" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1;">' + R.icon('telegram', 'sm') + '<span>' + R.escHtml(R.t('guest_sync_tg')) + '</span></a>' +
         '    <button type="button" class="btn btn-secondary" id="guest-diag-restart">' + R.escHtml(R.t('btn_retake')) + '</button>' +
         '  </div>' +
         '</div>';
@@ -306,7 +306,7 @@
       '      <span class="cockpit-quota-pill">TELEGRAM</span>' +
       '    </div>' +
       '    <p style="font-size:12.5px;color:rgba(255,255,255,0.85);margin-bottom:10px;">' + R.escHtml(R.t('web_gate_desc')) + '</p>' +
-      '    <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" class="btn btn-emerald btn-block">' + R.icon('telegram', 'sm') + '<span>' + R.escHtml(R.t('guest_sync_tg')) + '</span></a>' +
+      '    <a href="https://t.me/rullybot" target="_blank" rel="noopener" class="btn btn-emerald btn-block">' + R.icon('telegram', 'sm') + '<span>' + R.escHtml(R.t('guest_sync_tg')) + '</span></a>' +
       '  </section>' +
       '</div>' +
       diagWidgetHtml +

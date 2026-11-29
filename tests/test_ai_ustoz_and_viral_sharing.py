@@ -151,6 +151,6 @@ def test_share_card_human_readable_label_semantics():
     assert "Xatolar" in quiz_js
     assert "Sarflangan vaqt" in quiz_js
     assert "Sen ham o‘z bilimingni sinab ko‘r! 🚗" in quiz_js
-    assert "👉 Telegram: @rully_uz_bot" in quiz_js
+    assert "👉 Telegram: @rullybot" in quiz_js
 
 

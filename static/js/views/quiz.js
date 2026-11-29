@@ -1235,7 +1235,7 @@ function draw3DCircleBadge(ctx, cx, cy, r, gradColors, iconSymbol, iconColor) {
 
     ctx.font = '800 24px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('👉 Telegram: @rully_uz_bot', 540, btnY + 22);
+    ctx.fillText('👉 Telegram: @rullybot', 540, btnY + 22);
 
     return canvas;
   };
@@ -1261,7 +1261,7 @@ function draw3DCircleBadge(ctx, cx, cy, r, gradColors, iconSymbol, iconColor) {
       timeElapsedSeconds: Number(fin.time_elapsed_seconds || 0),
       userName: R.getSafeUserName(),
       dateStr: new Date().toLocaleDateString('uz-UZ'),
-      shareLink: 'https://t.me/rully_uz_bot?start=res_' + encodeURIComponent(fin.session_id || 'exam')
+      shareLink: 'https://t.me/rullybot?start=res_' + encodeURIComponent(fin.session_id || 'exam')
     };
 
     body.innerHTML =

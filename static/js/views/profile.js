@@ -274,7 +274,7 @@
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">4</span> <span>Оплата, активация и возврат</span>' +
           '    </div>' +
           '    <p style="margin:0 0 6px;">Платежи осуществляются через национальные банковские карты (Humo с автоматической сверкой за 1–3 секунды) или Telegram Stars.</p>' +
-          '    <p style="margin:0 0 6px;">Подписка активируется мгновенно после подтверждения транзакции. В случае межбанковской задержки пользователь может отправить чек в службу заботы (<a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rully_uz_bot</a>) для ручной верификации.</p>' +
+          '    <p style="margin:0 0 6px;">Подписка активируется мгновенно после подтверждения транзакции. В случае межбанковской задержки пользователь может отправить чек в службу заботы (<a href="https://t.me/rullybot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rullybot</a>) для ручной верификации.</p>' +
           '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);">Возврат средств за фактически активированные цифровые образовательные услуги не предусмотрен.</p>' +
           '  </div>' +
           '  <div class="surface-card" style="padding:13px 15px;">' +
@@ -288,7 +288,7 @@
           '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">6</span> <span>Служба заботы и поддержка</span>' +
           '    </div>' +
-          '    <p style="margin:0;">По всем техническим вопросам, предложениям или проблемам с оплатой обращайтесь в наш официальный Telegram-бот: <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rully_uz_bot</a>.</p>' +
+          '    <p style="margin:0;">По всем техническим вопросам, предложениям или проблемам с оплатой обращайтесь в наш официальный Telegram-бот: <a href="https://t.me/rullybot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rullybot</a>.</p>' +
           '  </div>' +
           '</div>';
       } else if (lang === 'uz_cyrl') {
@@ -322,7 +322,7 @@
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">4</span> <span>Тўловлар, фаоллашув ва қайтариш қоидалари</span>' +
           '    </div>' +
           '    <p style="margin:0 0 6px;">Тўловлар миллий банк карталари (Humo карта ўтказмаси орқали 1–3 сонияда автоматик солиштирув) ва Telegram Stars орқали хавфсиз қабул қилинади.</p>' +
-          '    <p style="margin:0 0 6px;">Тўлов тасдиқланиши биланоқ PRO обуна зудлик билан ёқилади. Банк тармоғидаги узилишлар сабабли кечикиш кузатилса, фойдаланувчи тўлов чекини қўллаб-қувватлаш ботига (<a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rully_uz_bot</a>) юбориши мумкин.</p>' +
+          '    <p style="margin:0 0 6px;">Тўлов тасдиқланиши биланоқ PRO обуна зудлик билан ёқилади. Банк тармоғидаги узилишлар сабабли кечикиш кузатилса, фойдаланувчи тўлов чекини қўллаб-қувватлаш ботига (<a href="https://t.me/rullybot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rullybot</a>) юбориши мумкин.</p>' +
           '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);">Фаоллаштирилган ва фойдаланилган рақамли таълим хизматлари учун маблағ қайтарилмайди.</p>' +
           '  </div>' +
           '  <div class="surface-card" style="padding:13px 15px;">' +
@@ -336,7 +336,7 @@
           '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">6</span> <span>Қўллаб-қувватлаш ва алоқа</span>' +
           '    </div>' +
-          '    <p style="margin:0;">Барча техник саволлар, тўлов бўйича мурожаатлар ёки таклифлар учун расмий Telegram ботимизга мурожаат қилинг: <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rully_uz_bot</a>.</p>' +
+          '    <p style="margin:0;">Барча техник саволлар, тўлов бўйича мурожаатлар ёки таклифлар учун расмий Telegram ботимизга мурожаат қилинг: <a href="https://t.me/rullybot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rullybot</a>.</p>' +
           '  </div>' +
           '</div>';
       } else {
@@ -371,7 +371,7 @@
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">4</span> <span>To‘lovlar, faollashuv va qaytarish qoidalari</span>' +
           '    </div>' +
           '    <p style="margin:0 0 6px;">To‘lovlar milliy kartalar (Humo karta o‘tkazmasi orqali 1–3 soniyalik avtomatik identifikatsiya) hamda Telegram Stars orqali xavfsiz qabul qilinadi.</p>' +
-          '    <p style="margin:0 0 6px;">To‘lov tasdiqlangach PRO obuna zudlik bilan avtomatik yoqiladi. Tarmoqdagi uzilishlar sababli kechikish bo‘lsa, foydalanuvchi to‘lov chekini qo‘llab-quvvatlash botiga (<a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rully_uz_bot</a>) yuborishi mumkin.</p>' +
+          '    <p style="margin:0 0 6px;">To‘lov tasdiqlangach PRO obuna zudlik bilan avtomatik yoqiladi. Tarmoqdagi uzilishlar sababli kechikish bo‘lsa, foydalanuvchi to‘lov chekini qo‘llab-quvvatlash botiga (<a href="https://t.me/rullybot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rullybot</a>) yuborishi mumkin.</p>' +
           '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);">Faollashtirilgan va foydalanilgan raqamli ta’lim xizmatlari uchun mablag‘ qaytarilmaydi.</p>' +
           '  </div>' +
           '  <div class="surface-card" style="padding:13px 15px;">' +
@@ -385,7 +385,7 @@
           '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">6</span> <span>Bog‘lanish va qo‘llab-quvvatlash</span>' +
           '    </div>' +
-          '    <p style="margin:0;">Barcha texnik savollar, takliflar yoki to‘lovlar bo‘yicha rasmiy botimizga murojaat qiling: <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rully_uz_bot</a>.</p>' +
+          '    <p style="margin:0;">Barcha texnik savollar, takliflar yoki to‘lovlar bo‘yicha rasmiy botimizga murojaat qiling: <a href="https://t.me/rullybot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rullybot</a>.</p>' +
           '  </div>' +
           '</div>';
       }
@@ -404,7 +404,7 @@
         '<section class="surface-card" style="margin-bottom:14px;">' +
         '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
         '    <div><strong>' + R.escHtml(R.t('guest_hero_badge')) + '</strong><p style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">' + R.escHtml(R.t('web_gate_desc')) + '</p></div>' +
-        '    <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" class="btn btn-primary btn-sm">' + R.icon('telegram', 'xs') + '<span>' + R.escHtml(R.t('guest_sync_tg')) + '</span></a>' +
+        '    <a href="https://t.me/rullybot" target="_blank" rel="noopener" class="btn btn-primary btn-sm">' + R.icon('telegram', 'xs') + '<span>' + R.escHtml(R.t('guest_sync_tg')) + '</span></a>' +
         '  </div>' +
         '</section>' +
         '<section class="surface-card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:14px;">' +
