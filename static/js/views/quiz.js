@@ -767,10 +767,252 @@
   }
 
   /**
-   * Premium Editorial Automotive Result Card Generator (Atelier Gran Turismo)
-   * Resolution: 1080 x 1920 (9:16 Story format, razor-sharp 2K master)
+   * Smooth 3D Marketing Result Card Generator (Viral Instagram/Telegram Story)
+   * Resolution: 1080 x 1920 (9:16 Full HD Master)
    * Telegram Story safe zones: top 180px and bottom 220px strictly honored.
+   * Aesthetic: Smooth glassmorphism, 3D golden trophy / speedster, zero bureaucratic text.
    */
+function draw3DCircleBadge(ctx, cx, cy, r, gradColors, iconSymbol, iconColor) {
+    ctx.save();
+    ctx.shadowColor = gradColors[0];
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 3;
+
+    const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grad.addColorStop(0, gradColors[0]);
+    grad.addColorStop(1, gradColors[1]);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = '800 ' + Math.round(r * 1.1) + 'px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillStyle = iconColor || '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(iconSymbol, cx, cy + 1);
+    ctx.restore();
+  }
+
+  function draw3DStar(ctx, x, y, r, innerColor, outerColor) {
+    ctx.save();
+    const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
+    grad.addColorStop(0, innerColor);
+    grad.addColorStop(0.5, outerColor);
+    grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = grad;
+
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const angle = (i * Math.PI) / 2;
+      ctx.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
+      const midAngle = angle + Math.PI / 4;
+      ctx.lineTo(x + Math.cos(midAngle) * (r * 0.28), y + Math.sin(midAngle) * (r * 0.28));
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw3DTrophy(ctx, cx, cy, scale) {
+    ctx.save();
+    // 1. Ambient Gold Radiance
+    const glow = ctx.createRadialGradient(cx, cy, 10 * scale, cx, cy, 180 * scale);
+    glow.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+    glow.addColorStop(0.5, 'rgba(245, 158, 11, 0.15)');
+    glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 180 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Pedestal / Base
+    const baseGrad = ctx.createLinearGradient(cx - 70 * scale, cy + 90 * scale, cx + 70 * scale, cy + 130 * scale);
+    baseGrad.addColorStop(0, '#78350F');
+    baseGrad.addColorStop(0.3, '#D97706');
+    baseGrad.addColorStop(0.5, '#FDE68A');
+    baseGrad.addColorStop(0.7, '#D97706');
+    baseGrad.addColorStop(1, '#451A03');
+    ctx.fillStyle = baseGrad;
+
+    roundRect(ctx, cx - 70 * scale, cy + 95 * scale, 140 * scale, 26 * scale, 8 * scale, true, false);
+    roundRect(ctx, cx - 50 * scale, cy + 78 * scale, 100 * scale, 20 * scale, 5 * scale, true, false);
+
+    // Stem
+    const stemGrad = ctx.createLinearGradient(cx - 15 * scale, cy + 50 * scale, cx + 15 * scale, cy + 82 * scale);
+    stemGrad.addColorStop(0, '#B45309');
+    stemGrad.addColorStop(0.5, '#FCD34D');
+    stemGrad.addColorStop(1, '#78350F');
+    ctx.fillStyle = stemGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - 14 * scale, cy + 50 * scale);
+    ctx.lineTo(cx + 14 * scale, cy + 50 * scale);
+    ctx.lineTo(cx + 20 * scale, cy + 80 * scale);
+    ctx.lineTo(cx - 20 * scale, cy + 80 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Handles (Left & Right 3D sculpted ears)
+    ctx.lineWidth = 14 * scale;
+    ctx.strokeStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.moveTo(cx - 45 * scale, cy - 25 * scale);
+    ctx.bezierCurveTo(cx - 100 * scale, cy - 35 * scale, cx - 110 * scale, cy + 25 * scale, cx - 35 * scale, cy + 35 * scale);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 45 * scale, cy - 25 * scale);
+    ctx.bezierCurveTo(cx + 100 * scale, cy - 35 * scale, cx + 110 * scale, cy + 25 * scale, cx + 35 * scale, cy + 35 * scale);
+    ctx.stroke();
+
+    // Handle specular highlights
+    ctx.lineWidth = 3 * scale;
+    ctx.strokeStyle = '#FEF3C7';
+    ctx.beginPath();
+    ctx.arc(cx - 68 * scale, cy + 2 * scale, 22 * scale, Math.PI * 0.7, Math.PI * 1.3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 68 * scale, cy + 2 * scale, 22 * scale, -Math.PI * 0.3, Math.PI * 0.3);
+    ctx.stroke();
+
+    // 4. Cup Main Body (Chalice)
+    const cupGrad = ctx.createLinearGradient(cx - 65 * scale, cy - 50 * scale, cx + 65 * scale, cy + 50 * scale);
+    cupGrad.addColorStop(0, '#D97706');
+    cupGrad.addColorStop(0.18, '#F59E0B');
+    cupGrad.addColorStop(0.42, '#FFFBEB'); // Specular highlight sheen
+    cupGrad.addColorStop(0.68, '#F59E0B');
+    cupGrad.addColorStop(1, '#92400E');
+    ctx.fillStyle = cupGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(cx - 65 * scale, cy - 40 * scale);
+    ctx.bezierCurveTo(cx - 65 * scale, cy + 35 * scale, cx - 32 * scale, cy + 55 * scale, cx, cy + 55 * scale);
+    ctx.bezierCurveTo(cx + 32 * scale, cy + 55 * scale, cx + 65 * scale, cy + 35 * scale, cx + 65 * scale, cy - 40 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cup Rim (Top Ellipse)
+    const rimGrad = ctx.createLinearGradient(cx - 65 * scale, cy - 40 * scale, cx + 65 * scale, cy - 40 * scale);
+    rimGrad.addColorStop(0, '#B45309');
+    rimGrad.addColorStop(0.5, '#FFFBEB');
+    rimGrad.addColorStop(1, '#92400E');
+    ctx.fillStyle = rimGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 40 * scale, 65 * scale, 15 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cup Inner Shadow Opening
+    ctx.fillStyle = '#78350F';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 40 * scale, 56 * scale, 11 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. 3D Star Badge on the Cup
+    draw3DStar(ctx, cx, cy - 2 * scale, 22 * scale, '#FFFFFF', '#FDE68A');
+
+    // 6. Sparkles / Floating 3D Stars
+    draw3DStar(ctx, cx - 120 * scale, cy - 55 * scale, 16 * scale, '#FFFFFF', '#FCD34D');
+    draw3DStar(ctx, cx + 125 * scale, cy - 25 * scale, 18 * scale, '#FFFFFF', '#FCD34D');
+    draw3DStar(ctx, cx - 85 * scale, cy + 65 * scale, 11 * scale, '#FFFFFF', '#FEF3C7');
+    draw3DStar(ctx, cx + 95 * scale, cy + 72 * scale, 12 * scale, '#FFFFFF', '#FEF3C7');
+
+    ctx.restore();
+  }
+
+  function draw3DSportsCar(ctx, cx, cy, scale) {
+    ctx.save();
+    // Ambient Speed Glow & Underglow
+    const underglow = ctx.createRadialGradient(cx, cy + 30 * scale, 20 * scale, cx, cy + 30 * scale, 150 * scale);
+    underglow.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+    underglow.addColorStop(0.5, 'rgba(14, 165, 233, 0.15)');
+    underglow.addColorStop(1, 'rgba(14, 165, 233, 0)');
+    ctx.fillStyle = underglow;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 34 * scale, 130 * scale, 28 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Speed Lines behind car
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(cx - 150 * scale, cy + 10 * scale); ctx.lineTo(cx - 85 * scale, cy + 10 * scale);
+    ctx.moveTo(cx - 170 * scale, cy + 22 * scale); ctx.lineTo(cx - 95 * scale, cy + 22 * scale);
+    ctx.moveTo(cx - 130 * scale, cy - 2 * scale); ctx.lineTo(cx - 75 * scale, cy - 2 * scale);
+    ctx.stroke();
+
+    // Sleek Aerodynamic Car Body
+    const carGrad = ctx.createLinearGradient(cx - 110 * scale, cy - 30 * scale, cx + 110 * scale, cy + 35 * scale);
+    carGrad.addColorStop(0, '#0369A1');
+    carGrad.addColorStop(0.2, '#0EA5E9');
+    carGrad.addColorStop(0.45, '#E0F2FE'); // Metallic sheen highlight
+    carGrad.addColorStop(0.7, '#0284C7');
+    carGrad.addColorStop(1, '#0C4A6E');
+    ctx.fillStyle = carGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(cx - 105 * scale, cy + 28 * scale);
+    ctx.bezierCurveTo(cx - 115 * scale, cy + 22 * scale, cx - 110 * scale, cy + 8 * scale, cx - 80 * scale, cy + 4 * scale);
+    ctx.bezierCurveTo(cx - 55 * scale, cy + 4 * scale, cx - 40 * scale, cy - 26 * scale, cx + 10 * scale, cy - 26 * scale);
+    ctx.bezierCurveTo(cx + 55 * scale, cy - 26 * scale, cx + 78 * scale, cy + 4 * scale, cx + 110 * scale, cy + 12 * scale);
+    ctx.bezierCurveTo(cx + 122 * scale, cy + 18 * scale, cx + 118 * scale, cy + 28 * scale, cx + 105 * scale, cy + 28 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // Windshield Glass with Gloss Reflection
+    const glassGrad = ctx.createLinearGradient(cx - 35 * scale, cy - 24 * scale, cx + 45 * scale, cy + 4 * scale);
+    glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    glassGrad.addColorStop(0.4, 'rgba(56, 189, 248, 0.7)');
+    glassGrad.addColorStop(1, 'rgba(12, 74, 110, 0.9)');
+    ctx.fillStyle = glassGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - 35 * scale, cy + 3 * scale);
+    ctx.lineTo(cx - 24 * scale, cy - 20 * scale);
+    ctx.lineTo(cx + 25 * scale, cy - 20 * scale);
+    ctx.lineTo(cx + 58 * scale, cy + 3 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wheels with Neon Alloy Rims
+    function drawWheel(wx, wy) {
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 20 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 3.5 * scale;
+      ctx.beginPath();
+      ctx.arc(wx, wy, 15 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawWheel(cx - 65 * scale, cy + 28 * scale);
+    drawWheel(cx + 70 * scale, cy + 28 * scale);
+
+    // Glowing Laser Headlight
+    ctx.fillStyle = '#FDE047';
+    ctx.shadowColor = '#FDE047';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.ellipse(cx + 108 * scale, cy + 16 * scale, 9 * scale, 5 * scale, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   R.generateShareCardCanvas = function (data) {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
@@ -780,407 +1022,224 @@
 
     const pct = Math.max(0, Math.min(100, Number(data.percentage || 0)));
     const isPassed = Boolean(data.passed);
+    const isHigh = pct >= 90 || isPassed;
 
-    // Dynamic automotive motivational palette & copy
-    let statusBadge = '● TAYYORGARLIK BOSQICHI';
-    let statusHeadline = 'Xatolar ustida ishlash vaqti!';
-    let statusSub = 'Zaif mavzularni AI Ustoz bilan tahlil qiling va qayta sinang.';
-    let primaryAccent = '#F59E0B'; // Amber
-    let secondaryAccent = '#FBBF24';
-    let glowColor = 'rgba(245, 158, 11, 0.08)';
-
-    if (pct >= 100) {
-      statusBadge = '★ MUKAMMAL NATIJA';
-      statusHeadline = 'Davlat imtihoniga 100% tayyorsiz!';
-      statusSub = 'Barcha savol va murakkab chorrahalar xatosiz topshirildi.';
-      primaryAccent = '#10B981'; // Emerald
-      secondaryAccent = '#34D399';
-      glowColor = 'rgba(16, 185, 129, 0.12)';
-    } else if (pct >= 90 || isPassed) {
-      statusBadge = '✓ IMTIHON TALABIGA JAVOB BERADI';
-      statusHeadline = 'A’lo darajadagi bilim va ishonch!';
-      statusSub = 'Rasmiy davlat imtihonidan birinchi urinishdayoq o‘tishga tayyorsiz.';
-      primaryAccent = '#10B981'; // Emerald
-      secondaryAccent = '#34D399';
-      glowColor = 'rgba(16, 185, 129, 0.10)';
-    } else if (pct >= 75) {
-      statusBadge = '⚡ YAXSHI TAYYORGARLIK';
-      statusHeadline = 'Yaxshi natija, marraga oz qoldi!';
-      statusSub = 'Bir nechta zaif mavzuni mustahkamlab, imtihonga kiring.';
-      primaryAccent = '#0EA5E9'; // Electric Sky
-      secondaryAccent = '#38BDF8';
-      glowColor = 'rgba(14, 165, 233, 0.08)';
-    }
-
-    // 1. Base Automotive Obsidian Canvas Gradient
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, 1920);
-    bgGrad.addColorStop(0, '#06080D');
-    bgGrad.addColorStop(0.35, '#0B0F19');
-    bgGrad.addColorStop(0.7, '#070A11');
-    bgGrad.addColorStop(1, '#040609');
+    // 1. Deep Midnight Base Background
+    const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1920);
+    bgGrad.addColorStop(0, '#070A12');
+    bgGrad.addColorStop(0.5, '#0B1120');
+    bgGrad.addColorStop(1, '#05070D');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    // 2. Subtle Radial Vignette Glow behind Performance Hero
-    const radialGlow = ctx.createRadialGradient(400, 700, 50, 400, 700, 550);
-    radialGlow.addColorStop(0, glowColor);
-    radialGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = radialGlow;
-    ctx.fillRect(0, 300, 1080, 800);
-
-    // 3. Technical CAD Grid Cues & Alignment Brackets (Subtle 0.025 Opacity)
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.lineWidth = 1;
-    for (let gx = 120; gx < 1080; gx += 120) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 180);
-      ctx.lineTo(gx, 1720);
-      ctx.stroke();
-    }
-    for (let gy = 200; gy < 1720; gy += 140) {
-      ctx.beginPath();
-      ctx.moveTo(60, gy);
-      ctx.lineTo(1020, gy);
-      ctx.stroke();
-    }
-
-    // Corner Alignment Brackets [ ]
-    const bracketSize = 18;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-    ctx.lineWidth = 1.5;
-    // Top-Left (60, 200)
+    // 2. Multi-Layer Atmospheric 3D Glow Orbs
+    const orb1 = ctx.createRadialGradient(980, 250, 20, 980, 250, 450);
+    orb1.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+    orb1.addColorStop(1, 'rgba(99, 102, 241, 0)');
+    ctx.fillStyle = orb1;
     ctx.beginPath();
-    ctx.moveTo(60, 200 + bracketSize); ctx.lineTo(60, 200); ctx.lineTo(60 + bracketSize, 200);
-    ctx.stroke();
-    // Top-Right (1020, 200)
-    ctx.beginPath();
-    ctx.moveTo(1020 - bracketSize, 200); ctx.lineTo(1020, 200); ctx.lineTo(1020, 200 + bracketSize);
-    ctx.stroke();
-    // Bottom-Left (60, 1680)
-    ctx.beginPath();
-    ctx.moveTo(60, 1680 - bracketSize); ctx.lineTo(60, 1680); ctx.lineTo(60 + bracketSize, 1680);
-    ctx.stroke();
-    // Bottom-Right (1020, 1680)
-    ctx.beginPath();
-    ctx.moveTo(1020 - bracketSize, 1680); ctx.lineTo(1020, 1680); ctx.lineTo(1020, 1680 - bracketSize);
-    ctx.stroke();
-    ctx.restore();
-
-    // 4. Header Bar (Safe zone starts below y=180)
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(60, 280);
-    ctx.lineTo(1020, 280);
-    ctx.stroke();
-
-    // Brand Wordmark Left
-    ctx.fillStyle = primaryAccent;
-    ctx.beginPath();
-    ctx.arc(80, 240, 5, 0, Math.PI * 2);
+    ctx.arc(980, 250, 450, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.font = '800 28px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('RULLY', 96, 240);
-
-    ctx.font = '700 16px "JetBrains Mono", monospace';
-    ctx.fillStyle = primaryAccent;
-    ctx.fillText('3.0', 198, 240);
-
-    // Right Header Tag
-    ctx.textAlign = 'right';
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText('HAYDOVCHILIK MALAKA SERTIFIKATI', 1010, 232);
-
-    ctx.font = '500 11px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#475569';
-    ctx.fillText('O‘ZBEKISTON YHQ & DAVLAT IMTIHONI', 1010, 252);
-    ctx.restore();
-
-    // 5. Candidate Identity & Test Card (y = 310 to y = 470)
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#64748B';
-    ctx.fillText('TALABGOR / CANDIDATE', 70, 316);
-
-    ctx.font = '800 44px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#F8FAFC';
-    ctx.fillText(data.userName || 'Foydalanuvchi', 70, 342);
-
-    // Clean Human-Readable Test Pill Badge
-    const testModeText = String(data.modeLabel || 'Aralash test');
-    ctx.font = '700 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    const tagWidth = ctx.measureText(testModeText).width + 32;
-    const tagHeight = 34;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1;
-    roundRect(ctx, 70, 406, tagWidth, tagHeight, 8, true, true);
-
-    ctx.fillStyle = '#E2E8F0';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(testModeText, 86, 406 + tagHeight / 2);
-
-    // Date & Time Stamp on the right
-    ctx.textAlign = 'right';
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText(data.dateStr || new Date().toLocaleDateString('uz-UZ'), 1010, 350);
-
-    ctx.font = '500 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#475569';
-    ctx.fillText('ID: ' + (data.sessionId ? data.sessionId.slice(0, 10) : 'EXAM-OK'), 1010, 374);
-    ctx.restore();
-
-    // 6. HERO: Monolithic Percentage & Performance Box (y = 480 to y = 830)
-    ctx.save();
-    const heroY = 480;
-    const heroW = 960;
-    const heroH = 340;
-    const heroX = 60;
-
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, heroX, heroY, heroW, heroH, 24, true, true);
-
-    // Giant Numerals Left
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.font = '900 170px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(pct.toFixed(0) + '%', heroX + 40, heroY + 45);
-
-    // Fraction tag below / beside percentage
-    ctx.font = '700 24px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText(data.score + ' / ' + data.total + ' SAVOL', heroX + 48, heroY + 245);
-
-    // Right Side: Motivational Callout
-    const rightColX = heroX + 490;
-
-    // Status Pill
-    ctx.font = '800 13px "JetBrains Mono", monospace';
-    const pillText = statusBadge;
-    const statusPillW = ctx.measureText(pillText).width + 28;
-    const statusPillH = 34;
-    ctx.fillStyle = isPassed ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)';
-    ctx.strokeStyle = primaryAccent;
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, rightColX, heroY + 45, statusPillW, statusPillH, 8, true, true);
-
-    ctx.fillStyle = secondaryAccent;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(pillText, rightColX + 14, heroY + 45 + statusPillH / 2);
-
-    // Headline
-    ctx.textBaseline = 'top';
-    ctx.font = '800 24px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#F8FAFC';
-    wrapText(ctx, statusHeadline, rightColX, heroY + 98, 420, 32);
-
-    // Subtext
-    ctx.font = '500 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#94A3B8';
-    wrapText(ctx, statusSub, rightColX, heroY + 172, 420, 22);
-    ctx.restore();
-
-    // 7. PRECISION HORIZONTAL TELEMETRY STRIP (y = 850 to y = 1100)
-    ctx.save();
-    const teleY = 850;
-    const teleW = 960;
-    const teleH = 240;
-    const teleX = 60;
-
-    ctx.fillStyle = 'rgba(11, 17, 32, 0.65)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, teleX, teleY, teleW, teleH, 24, true, true);
-
-    // Proportional Segmented Progress Track
-    const barX = teleX + 36;
-    const barY = teleY + 34;
-    const barW = teleW - 72; // 888px
-    const barH = 12;
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    roundRect(ctx, barX, barY, barW, barH, 6, true, false);
-
-    const totalQ = Math.max(1, Number(data.total || 1));
-    const correctW = Math.max(0, (Number(data.score || 0) / totalQ) * barW);
-    const incorrectW = Math.max(0, (Number(data.incorrect || 0) / totalQ) * barW);
-
-    if (correctW > 0) {
-      ctx.fillStyle = '#10B981';
-      roundRect(ctx, barX, barY, correctW, barH, { tl: 6, bl: 6, tr: incorrectW === 0 ? 6 : 0, br: incorrectW === 0 ? 6 : 0 }, true, false);
-    }
-    if (incorrectW > 0) {
-      ctx.fillStyle = '#F43F5E';
-      roundRect(ctx, barX + correctW, barY, incorrectW, barH, { tl: correctW === 0 ? 6 : 0, bl: correctW === 0 ? 6 : 0, tr: 6, br: 6 }, true, false);
-    }
-
-    // Official Passing Mark Indicator (90% Line)
-    const passMarkerX = barX + barW * 0.9;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2;
+    const orb2 = ctx.createRadialGradient(200, 700, 20, 200, 700, 500);
+    orb2.addColorStop(0, isHigh ? 'rgba(16, 185, 129, 0.25)' : 'rgba(56, 189, 248, 0.25)');
+    orb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = orb2;
     ctx.beginPath();
-    ctx.moveTo(passMarkerX, barY - 4);
-    ctx.lineTo(passMarkerX, barY + barH + 4);
-    ctx.stroke();
-
-    ctx.font = '700 10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#94A3B8';
-    ctx.textAlign = 'center';
-    ctx.fillText('90% O‘TISH CHEGARASI', passMarkerX, barY + barH + 18);
-
-    // 4 Editorial Telemetry Columns
-    const mins = Math.floor(data.timeElapsedSeconds / 60);
-    const secs = Math.floor(data.timeElapsedSeconds % 60);
-    const timeStr = mins + ':' + String(secs).padStart(2, '0');
-
-    const colWidth = barW / 4;
-    const colY = teleY + 95;
-
-    const metrics = [
-      { label: 'TO‘G‘RI JAVOBLAR', val: data.score + ' ta', color: '#10B981' },
-      { label: 'XATOLAR', val: data.incorrect + ' ta', color: data.incorrect > 0 ? '#F43F5E' : '#64748B' },
-      { label: 'SARFLANGAN VAQT', val: timeStr, color: '#F8FAFC' },
-      { label: 'ANIQLIK DARAJASI', val: pct.toFixed(0) + '%', color: primaryAccent }
-    ];
-
-    metrics.forEach(function (m, idx) {
-      const cx = barX + idx * colWidth;
-
-      if (idx > 0) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, colY);
-        ctx.lineTo(cx, colY + 95);
-        ctx.stroke();
-      }
-
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#64748B';
-      ctx.fillText(m.label, cx + 22, colY + 12);
-
-      ctx.font = '800 34px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = m.color;
-      ctx.fillText(m.val, cx + 22, colY + 38);
-    });
-    ctx.restore();
-
-    // 8. ACCREDITATION & OFFICIAL LAW REFERENCE (y = 1115 to y = 1300)
-    ctx.save();
-    const accY = 1115;
-    const accW = 960;
-    const accH = 170;
-    const accX = 60;
-
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.lineWidth = 1;
-    roundRect(ctx, accX, accY, accW, accH, 20, true, true);
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.beginPath();
-    ctx.arc(accX + 50, accY + 85, 26, 0, Math.PI * 2);
+    ctx.arc(200, 700, 500, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.font = '22px system-ui';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🛡️', accX + 50, accY + 86);
+    // 3. Central Master Glass Container (Clean 44px radius)
+    const cardX = 60;
+    const cardY = 210;
+    const cardW = 960;
+    const cardH = 1460;
 
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.font = '800 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#CBD5E1';
-    ctx.fillText('O‘ZBEKISTON RESPUBLIKASI YHQ STANDARTI', accX + 96, accY + 38);
-
-    ctx.font = '500 13px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#94A3B8';
-    wrapText(ctx, 'O‘zbekiston Respublikasi Vazirlar Mahkamasining 172-sonli qarori hamda DYHXX malaka imtihonlari mezonlari asosida ishlab chiqilgan.', accX + 96, accY + 68, 760, 20);
-
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#10B981';
-    ctx.fillText('✓ 1 327 TA RASMIY KANONIK SAVOL', accX + 96, accY + 124);
-    ctx.restore();
-
-    // 9. VIRAL BRAND MARKETING & STORY CALL-TO-ACTION (y = 1315 to y = 1630)
-    ctx.save();
-    const ctaY = 1315;
-    const ctaW = 960;
-    const ctaH = 300;
-    const ctaX = 60;
-
-    const ctaGrad = ctx.createLinearGradient(ctaX, ctaY, ctaX + ctaW, ctaY + ctaH);
-    ctaGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
-    ctaGrad.addColorStop(1, 'rgba(6, 10, 18, 0.95)');
-    ctx.fillStyle = ctaGrad;
+    const glassGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+    glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+    glassGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.03)');
+    glassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.70)');
+    ctx.fillStyle = glassGrad;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 1.5;
-    roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 28, true, true);
+    roundRect(ctx, cardX, cardY, cardW, cardH, 44, true, true);
+
+    // 4. Header Bar
+    // Brand Mark
+    ctx.fillStyle = '#10B981';
+    ctx.shadowColor = '#10B981';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(110, 275, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+
+    ctx.font = '800 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('RULLY', 128, 275);
+
+    // Clean Mode Pill Badge
+    const modeText = String(data.modeLabel || 'Aralash test');
+    ctx.font = '700 18px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    const pillW = ctx.measureText(modeText).width + 36;
+    const pillX = cardX + cardW - 50 - pillW;
+    const pillY = 255;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, pillX, pillY, pillW, 40, 20, true, true);
+
+    ctx.fillStyle = '#38BDF8';
+    ctx.textAlign = 'center';
+    ctx.fillText(modeText, pillX + pillW / 2, pillY + 20);
+
+    // 5. Candidate Name with 3D Verified Badge
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 42px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#F8FAFC';
+    const nameStr = String(data.userName || 'Foydalanuvchi');
+    const nameW = ctx.measureText(nameStr).width;
+    ctx.fillText(nameStr, 540 - 18, 360);
+    // Draw 3D Verified Badge
+    draw3DCircleBadge(ctx, 540 + nameW / 2 + 6, 360, 14, ['#0284C7', '#0369A1'], '✓', '#FFFFFF');
+
+    // 6. 3D Visual Centerpiece
+    if (isHigh) {
+      draw3DTrophy(ctx, 540, 600, 1.35);
+    } else {
+      draw3DSportsCar(ctx, 540, 600, 1.4);
+    }
+
+    // 7. Giant Score & Status Badge
+    const pctStr = pct.toFixed(0) + '%';
+    ctx.font = '900 130px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(pctStr, 540, 830);
+
+    // Status Badge Pill
+    let statusBadge = '🏆 A‘LO NATIJA — IMTIHON TOPSHIRILDI!';
+    if (pct >= 100) {
+      statusBadge = '★ MUKAMMAL NATIJA — 100% TAYYOR!';
+    } else if (pct < 70) {
+      statusBadge = '🎯 MASHQ QILINDI — DAVOM ETAMIZ!';
+    } else if (pct < 90) {
+      statusBadge = '⚡ YAXSHI NATIJA — OZ QOLDI!';
+    }
+
+    ctx.font = '800 20px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    const badgeW = ctx.measureText(statusBadge).width + 48;
+    const badgeX = 540 - badgeW / 2;
+    const badgeY = 965;
+    const bGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + badgeW, badgeY + 48);
+    bGrad.addColorStop(0, isHigh ? 'rgba(16, 185, 129, 0.25)' : 'rgba(56, 189, 248, 0.25)');
+    bGrad.addColorStop(1, isHigh ? 'rgba(5, 150, 105, 0.35)' : 'rgba(14, 165, 233, 0.35)');
+    ctx.fillStyle = bGrad;
+    ctx.strokeStyle = isHigh ? '#10B981' : '#38BDF8';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, badgeX, badgeY, badgeW, 48, 24, true, true);
+
+    ctx.fillStyle = isHigh ? '#34D399' : '#7DD3FC';
+    ctx.fillText(statusBadge, 540, badgeY + 14);
+
+    // 8. 3 Floating Glass Metric Cards (Width: 270px each)
+    const mins = Math.floor(Number(data.timeElapsedSeconds || 0) / 60);
+    const secs = Math.floor(Number(data.timeElapsedSeconds || 0) % 60);
+    const timeStr = mins + ':' + String(secs).padStart(2, '0');
+
+    const cardMetrics = [
+      { badgeColors: ['#10B981', '#059669'], icon: '✓', val: (data.score || 0) + ' ta', label: 'To‘g‘ri javob', color: '#10B981' },
+      { badgeColors: data.incorrect > 0 ? ['#F43F5E', '#BE123C'] : ['#64748B', '#475569'], icon: '✕', val: (data.incorrect || 0) + ' ta', label: 'Xatolar', color: data.incorrect > 0 ? '#F43F5E' : '#94A3B8' },
+      { badgeColors: ['#0284C7', '#0369A1'], icon: '⏱', val: timeStr, label: 'Sarflangan vaqt', color: '#38BDF8' }
+    ];
+    const mY = 1060;
+    const mW = 270;
+    const mH = 145;
+    const gap = 25;
+    const startX = cardX + (cardW - (mW * 3 + gap * 2)) / 2;
+
+    cardMetrics.forEach(function (m, idx) {
+      const mx = startX + idx * (mW + gap);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, mx, mY, mW, mH, 24, true, true);
+
+      // Draw crisp 3D vector circle badge instead of dim emoji
+      draw3DCircleBadge(ctx, mx + mW / 2, mY + 34, 16, m.badgeColors, m.icon, '#FFFFFF');
+
+      ctx.font = '800 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = m.color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(m.val, mx + mW / 2, mY + 64);
+
+      ctx.font = '600 14px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillText(m.label, mx + mW / 2, mY + 106);
+    });
+
+    // 9. Smooth Progress Capsule
+    const barX = cardX + 50;
+    const barY = 1245;
+    const barW = cardW - 100;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    roundRect(ctx, barX, barY, barW, 12, 6, true, false);
+
+    const fillW = Math.max(0, Math.min(barW, (pct / 100) * barW));
+    if (fillW > 0) {
+      const fillGrad = ctx.createLinearGradient(barX, barY, barX + fillW, barY);
+      fillGrad.addColorStop(0, '#10B981');
+      fillGrad.addColorStop(1, '#38BDF8');
+      ctx.fillStyle = fillGrad;
+      roundRect(ctx, barX, barY, fillW, 12, 6, true, false);
+    }
+
+    // 10. High-Converting Viral Marketing Container
+    const ctaY = 1295;
+    const ctaH = 330;
+    const ctaGrad = ctx.createLinearGradient(cardX + 40, ctaY, cardX + cardW - 40, ctaY + ctaH);
+    ctaGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+    ctaGrad.addColorStop(1, 'rgba(8, 12, 22, 0.95)');
+    ctx.fillStyle = ctaGrad;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, cardX + 40, ctaY, cardW - 80, ctaH, 32, true, true);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-
-    ctx.font = '800 13px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#38BDF8';
-    ctx.fillText('SEN HAM HAYDOVCHILIK IMTIHONIGA TAYYORLAN!', 540, ctaY + 36);
-
-    ctx.font = '800 30px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.font = '800 28px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Bilimingizni hoziroq sinab ko‘ring 🚗', 540, ctaY + 68);
+    ctx.fillText('Sen ham o‘z bilimingni sinab ko‘r! 🚗', 540, ctaY + 45);
 
-    ctx.font = '500 15px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.font = '500 18px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
     ctx.fillStyle = '#94A3B8';
-    ctx.fillText('67 ta rasmiy bilet, barcha mavzular va sun’iy intellekt AI Ustoz', 540, ctaY + 116);
+    ctx.fillText('67 ta rasmiy bilet, mavzular va bepul AI Ustoz', 540, ctaY + 95);
 
-    // Official Bot Handle Pill Button
-    const botPillW = 460;
-    const botPillH = 58;
-    const botPillX = 540 - botPillW / 2;
-    const botPillY = ctaY + 168;
-
-    const btnGrad = ctx.createLinearGradient(botPillX, botPillY, botPillX + botPillW, botPillY);
+    // Glowing Viral Action Button
+    const btnW = 540;
+    const btnH = 68;
+    const btnX = 540 - btnW / 2;
+    const btnY = ctaY + 160;
+    const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY);
     btnGrad.addColorStop(0, '#10B981');
-    btnGrad.addColorStop(1, '#059669');
+    btnGrad.addColorStop(0.5, '#059669');
+    btnGrad.addColorStop(1, '#0284C7');
     ctx.fillStyle = btnGrad;
-    roundRect(ctx, botPillX, botPillY, botPillW, botPillH, 29, true, false);
+    roundRect(ctx, btnX, btnY, btnW, btnH, 34, true, false);
 
-    ctx.font = '800 20px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#060B12';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('👉 Telegram: @rully_uz_bot', 540, botPillY + botPillH / 2);
-
-    ctx.font = '600 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#64748B';
-    ctx.fillText('MUTLAQO BEPUL VA 24/7 ISHLAYDI', 540, ctaY + 252);
-    ctx.restore();
-
-    // 10. Bottom Micro-Brand Stamp (Safe zone above y=1700)
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '600 11px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#475569';
-    ctx.fillText('RULLY DIGITAL AUTOMOTIVE EDTECH • VERSION 3.0 • WWW.RULLY.UZ', 540, 1665);
-    ctx.restore();
+    ctx.font = '800 24px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('👉 Telegram: @rully_uz_bot', 540, btnY + 22);
 
     return canvas;
   };
+
 
   R.openResultShareModal = async function (fin, ticketNum, catName) {
     const modal = document.getElementById('result-share-modal');

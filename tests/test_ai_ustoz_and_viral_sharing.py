@@ -124,7 +124,7 @@ def test_i18n_keys_for_ai_ustoz_and_sharing():
 
 
 def test_share_card_human_readable_label_semantics():
-    """Verifies that quiz.js implements R.getTestModeLabel and eliminates raw 'VMQ 408' codes."""
+    """Verifies that quiz.js implements R.getTestModeLabel and smooth 3D marketing share card."""
     quiz_js = (ROOT_DIR / "static" / "js" / "views" / "quiz.js").read_text(encoding="utf-8")
     assert "R.getTestModeLabel" in quiz_js
     assert "Rasmiy Davlat Imtihoni" in quiz_js
@@ -132,14 +132,25 @@ def test_share_card_human_readable_label_semantics():
     assert "Moslashuvchan mashq" in quiz_js
     assert "Xotira mashqi (SRS)" in quiz_js
     assert "num + '-bilet'" in quiz_js
-    # Ensure Canvas uses Atelier Gran Turismo / Monolith Precision 1080x1920
+
+    # Ensure 3D Visual Rendering Primitives
     assert "canvas.width = 1080" in quiz_js
     assert "canvas.height = 1920" in quiz_js
-    assert "HAYDOVCHILIK MALAKA SERTIFIKATI" in quiz_js
-    assert "O‘ZBEKISTON YHQ & DAVLAT IMTIHONI" in quiz_js
-    assert "TALABGOR / CANDIDATE" in quiz_js
-    assert "TO‘G‘RI JAVOBLAR" in quiz_js
-    assert "SARFLANGAN VAQT" in quiz_js
-    assert "ANIQLIK DARAJASI" in quiz_js
-    assert "SEN HAM HAYDOVCHILIK IMTIHONIGA TAYYORLAN!" in quiz_js
+    assert "draw3DTrophy" in quiz_js
+    assert "draw3DSportsCar" in quiz_js
+    assert "draw3DStar" in quiz_js
+
+    # Ensure Bureaucratic & Cluttered Texts are ELIMINATED
+    assert "HAYDOVCHILIK MALAKA SERTIFIKATI" not in quiz_js
+    assert "O‘ZBEKISTON RESPUBLIKASI YHQ STANDARTI" not in quiz_js
+    assert "172-sonli qarori" not in quiz_js
+    assert "TALABGOR / CANDIDATE" not in quiz_js
+
+    # Ensure Modern Smooth 3D Marketing Elements are present
+    assert "To‘g‘ri javob" in quiz_js
+    assert "Xatolar" in quiz_js
+    assert "Sarflangan vaqt" in quiz_js
+    assert "Sen ham o‘z bilimingni sinab ko‘r! 🚗" in quiz_js
+    assert "👉 Telegram: @rully_uz_bot" in quiz_js
+
 
