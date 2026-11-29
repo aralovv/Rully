@@ -109,8 +109,7 @@ class TestWorkstream3A:
         assert c121 is not None and str(c121.get("chapter_code")) == "19"
 
     def test_vmq172_law_road_signs_canonical_map(self):
-        from src.db.vmq172_law import find_sign_or_marking, get_road_signs_canonical_map
-        from src.verification_engine import ROAD_SIGNS_CANONICAL
+        from src.db.vmq172_law import find_sign_or_marking, get_road_signs_canonical_map, ROAD_SIGNS_CANONICAL
 
         sign_map = get_road_signs_canonical_map()
         assert isinstance(sign_map, dict)

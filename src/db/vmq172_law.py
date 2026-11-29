@@ -4,7 +4,6 @@ including VMQ No. 140 60 km/h amendment and Chapter 17-1 BRT rules).
 
 Used across:
 - src/bot/category_localization.py
-- src/verification_engine.py
 - src/db/reference_catalog.py
 - src/db/provenance_classifier.py
 - src/ai/tools.py
@@ -489,3 +488,8 @@ def get_road_signs_canonical_map() -> Dict[str, Tuple[str, str]]:
         if len(re.sub(r"[^A-Za-z\u0400-\u04FF]", "", uz)) >= 3 and len(re.sub(r"[^A-Za-z\u0400-\u04FF]", "", ru)) >= 3:
             out[code] = (uz, ru)
     return out
+
+
+# Canonical Road Signs Dictionary (Annex 1 & Annex 2)
+ROAD_SIGNS_CANONICAL: Dict[str, Tuple[str, str]] = get_road_signs_canonical_map()
+

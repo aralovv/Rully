@@ -204,33 +204,39 @@ def test_legal_evidence_completeness_for_verified_questions(db_conn):
 # 7. Complete Deliverables Export Consistency Tests
 def test_exports_row_count_and_content_consistency(db_conn):
     # questions.json
-    assert os.path.exists("questions.json"), "questions.json must exist"
-    with open("questions.json", "r", encoding="utf-8") as f:
+    q_json = "data/exports/questions.json" if os.path.exists("data/exports/questions.json") else "questions.json"
+    assert os.path.exists(q_json), f"{q_json} must exist"
+    with open(q_json, "r", encoding="utf-8") as f:
         j_data = json.load(f)
-    assert len(j_data) == 5945, f"questions.json has {len(j_data)} items (expected 5,945)"
+    assert len(j_data) == 5945, f"{q_json} has {len(j_data)} items (expected 5,945)"
 
     # questions.csv
-    assert os.path.exists("questions.csv"), "questions.csv must exist"
-    df_csv = pd.read_csv("questions.csv")
-    assert len(df_csv) == 5945, f"questions.csv has {len(df_csv)} rows (expected 5,945)"
+    q_csv = "data/exports/questions.csv" if os.path.exists("data/exports/questions.csv") else "questions.csv"
+    assert os.path.exists(q_csv), f"{q_csv} must exist"
+    df_csv = pd.read_csv(q_csv)
+    assert len(df_csv) == 5945, f"{q_csv} has {len(df_csv)} rows (expected 5,945)"
 
     # questions.xlsx
-    assert os.path.exists("questions.xlsx"), "questions.xlsx must exist"
-    df_xlsx = pd.read_excel("questions.xlsx")
-    assert len(df_xlsx) == 5945, f"questions.xlsx has {len(df_xlsx)} rows (expected 5,945)"
+    q_xlsx = "data/exports/questions.xlsx" if os.path.exists("data/exports/questions.xlsx") else "questions.xlsx"
+    assert os.path.exists(q_xlsx), f"{q_xlsx} must exist"
+    df_xlsx = pd.read_excel(q_xlsx)
+    assert len(df_xlsx) == 5945, f"{q_xlsx} has {len(df_xlsx)} rows (expected 5,945)"
 
     # duplicate_report.csv
-    assert os.path.exists("duplicate_report.csv"), "duplicate_report.csv must exist"
-    df_dup = pd.read_csv("duplicate_report.csv")
-    assert len(df_dup) == 2320, f"duplicate_report.csv has {len(df_dup)} rows (expected 2,320)"
+    dup_csv = "data/reports/duplicate_report.csv" if os.path.exists("data/reports/duplicate_report.csv") else "duplicate_report.csv"
+    assert os.path.exists(dup_csv), f"{dup_csv} must exist"
+    df_dup = pd.read_csv(dup_csv)
+    assert len(df_dup) == 2320, f"{dup_csv} has {len(df_dup)} rows (expected 2,320)"
 
     # verification_report.csv
-    assert os.path.exists("verification_report.csv"), "verification_report.csv must exist"
-    df_vr = pd.read_csv("verification_report.csv")
-    assert len(df_vr) == 5945, f"verification_report.csv has {len(df_vr)} rows (expected 5,945)"
+    vr_csv = "data/reports/verification_report.csv" if os.path.exists("data/reports/verification_report.csv") else "verification_report.csv"
+    assert os.path.exists(vr_csv), f"{vr_csv} must exist"
+    df_vr = pd.read_csv(vr_csv)
+    assert len(df_vr) == 5945, f"{vr_csv} has {len(df_vr)} rows (expected 5,945)"
 
     # source_coverage_report.csv
-    assert os.path.exists("source_coverage_report.csv"), "source_coverage_report.csv must exist"
-    df_cov = pd.read_csv("source_coverage_report.csv")
+    cov_csv = "data/reports/source_coverage_report.csv" if os.path.exists("data/reports/source_coverage_report.csv") else "source_coverage_report.csv"
+    assert os.path.exists(cov_csv), f"{cov_csv} must exist"
+    df_cov = pd.read_csv(cov_csv)
     total_src_records = df_cov["total_records"].sum()
-    assert total_src_records == 7383, f"source_coverage_report.csv total_records sum is {total_src_records} (expected 7,383)"
+    assert total_src_records == 7383, f"{cov_csv} total_records sum is {total_src_records} (expected 7,383)"
