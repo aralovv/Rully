@@ -240,10 +240,157 @@
         '</div>';
     } else {
       if (titleEl) titleEl.textContent = R.t('rules_modal_title');
-      bodyEl.innerHTML =
-        '<div class="surface-card" style="font-size:13px;line-height:1.6;">' +
-        '  <p>O‘zbekiston Respublikasi Yo‘l Harakati Qoidalari va DYHXX VMQ 408 rasmiy imtihon standartlari asosida ishlaydi: 20 ta savol, 25 daqiqa vaqt, kamida 18 ta to‘g‘ri javob (ko‘pi bilan 2 ta xato).</p>' +
-        '</div>';
+      const lang = R.state.lang || 'uz_latn';
+      let rulesHtml = '';
+
+      if (lang === 'ru') {
+        rulesHtml =
+          '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.6;color:var(--text-secondary);">' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">1</span> <span>Назначение и правовой статус</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">RULLY 2.0 — независимая интерактивная образовательная платформа для эффективной подготовки кандидатов в водители к теоретическому экзамену на получение водительского удостоверения в Республике Узбекистан.</p>' +
+          '    <p style="margin:0 0 6px;">Все материалы и тесты составлены на основе действующих Правил дорожного движения (ПКМ РУз №172 от 12.04.2022 г.) и квалификационных стандартов СБДД МВД РУз (ПКМ №408).</p>' +
+          '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);"><strong style="color:var(--text-secondary);">Отказ от ответственности:</strong> RULLY является самостоятельным технологическим образовательным сервисом, не представляет государственные органы и не уполномочен выдавать водительские права. Официальный прием экзаменов осуществляется исключительно государственными центрами СБДД.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">2</span> <span>Учетная запись и безопасность</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Авторизация на платформе осуществляется через персональный профиль Telegram (Telegram WebApp ID). Личный прогресс, история тестов, статистика ошибок и PRO-подписка жестко привязаны к вашему Telegram ID.</p>' +
+          '    <p style="margin:0;">Пользователь несет единоличную ответственность за безопасность своего устройства и Telegram-сессии. Передача доступа или совместное использование аккаунта не допускается.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">3</span> <span>Условия доступа и PRO-подписка</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;"><strong>Бесплатный режим (Freemium):</strong> Каждому учащемуся доступно 2 бесплатные полные симуляции экзамена и ознакомительный пул билетов для тестирования платформы.</p>' +
+          '    <p style="margin:0 0 6px;"><strong>PRO-подписка:</strong> Предоставляет полный неограниченный доступ ко всем 67 билетам (1 327 вопросов), неограниченным экзаменам, персональному AI-репетитору, Конструктору тестов (до 100 вопросов), аналитике слабых категорий и интерактивной Шпаргалке.</p>' +
+          '    <p style="margin:0;color:var(--text-muted);font-size:11.5px;">Автоматические регулярные списания (автоплатежи) отсутствуют: продление подписки всегда осуществляется исключительно по инициативе пользователя.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">4</span> <span>Оплата, активация и возврат</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Платежи осуществляются через национальные банковские карты (Humo с автоматической сверкой за 1–3 секунды) или Telegram Stars.</p>' +
+          '    <p style="margin:0 0 6px;">Подписка активируется мгновенно после подтверждения транзакции. В случае межбанковской задержки пользователь может отправить чек в службу заботы (<a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rully_uz_bot</a>) для ручной верификации.</p>' +
+          '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);">Возврат средств за фактически активированные цифровые образовательные услуги не предусмотрен.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">5</span> <span>Правила добросовестного использования</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Все материалы, интерактивные схемы, комментарии AI и программный код являются интеллектуальной собственностью платформы RULLY. Доступ предоставляется исключительно для личного некоммерческого обучения.</p>' +
+          '    <p style="margin:0;">Парсинг, автоматизированное скачивание вопросов с помощью ботов или скриптов, а также попытки взлома строго запрещены. Нарушители блокируются без права на возврат средств.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">6</span> <span>Служба заботы и поддержка</span>' +
+          '    </div>' +
+          '    <p style="margin:0;">По всем техническим вопросам, предложениям или проблемам с оплатой обращайтесь в наш официальный Telegram-бот: <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rully_uz_bot</a>.</p>' +
+          '  </div>' +
+          '</div>';
+      } else if (lang === 'uz_cyrl') {
+        rulesHtml =
+          '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.6;color:var(--text-secondary);">' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">1</span> <span>Платформанинг мақсади ва ҳуқуқий мақоми</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">RULLY 2.0 — Ўзбекистон Республикасида ҳайдовчилик гувоҳномасини олишга тайёрланаётган номзодлар учун мўлжалланган мустақил интерактив таълим платформасидир.</p>' +
+          '    <p style="margin:0 0 6px;">Ўқув материаллари, тест саволлари ва изоҳлар Ўзбекистон Республикаси Вазирлар Маҳкамасининг 2022 йил 12 апрелдаги 172-сон қарори билан тасдиқланган Йўл Ҳаракати Қоидалари (ЙҲҚ) ҳамда ДЙҲХХ ВМҚ №408 малака имтиҳон стандартлари асосида тизимлаштирилган.</p>' +
+          '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);"><strong style="color:var(--text-secondary);">Масъулият чегараси:</strong> RULLY мустақил технологик таълим маҳсулоти бўлиб, Ўзбекистон Республикаси ИИВ ДЙҲХХ ёки бошқа давлат органлари билан маъмурий алоқага эга эмас ҳамда гувоҳнома бериш ваколатига эга эмас. Расмий имтиҳонлар фақат ваколатли давлат имтиҳон марказларида ўтказилади.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">2</span> <span>Фойдаланувчи ҳисоби ва хавфсизлик</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Платформага кириш фойдаланувчининг шахсий Telegram аккаунти (Telegram WebApp ID) орқали амалга оширилади. Шахсий прогресс, хатолар таҳлили ва PRO обуна фақат шу Telegram ID га бириктирилади.</p>' +
+          '    <p style="margin:0;">Фойдаланувчи ўз қурилмаси ва Telegram сессияси хавфсизлиги учун шахсан жавобгардир. Ҳисобни бошқа шахсларга бериш ёки бўлишиш тавсия этилмайди.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">3</span> <span>Хизмат турлари ва PRO обуна шартлари</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;"><strong>Бепул режим (Freemium):</strong> Ҳар бир ўқувчига платформа билан танишиш учун 2 та тўлиқ бепул имтиҳон симуляцияси ва чекланган билетлар пули тақдим этилади.</p>' +
+          '    <p style="margin:0 0 6px;"><strong>PRO обуна имтиёзлари:</strong> Барча 67 та билет (1 327 та савол), чексиз ДЙҲХХ имтиҳони, шахсий AI Устоз, 100 тагача саволли Тест Конструктори, Шпаргалка ва Заиф мавзулар таҳлилига тўлиқ чекланмаган кириш очилади.</p>' +
+          '    <p style="margin:0;color:var(--text-muted);font-size:11.5px;">Автоматик яширин тўловлар (авто-списание) мавжуд эмас: обунани узайтириш фақат фойдаланувчининг шахсий қарори билан қўлда амалга оширилади.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">4</span> <span>Тўловлар, фаоллашув ва қайтариш қоидалари</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Тўловлар миллий банк карталари (Humo карта ўтказмаси орқали 1–3 сонияда автоматик солиштирув) ва Telegram Stars орқали хавфсиз қабул қилинади.</p>' +
+          '    <p style="margin:0 0 6px;">Тўлов тасдиқланиши биланоқ PRO обуна зудлик билан ёқилади. Банк тармоғидаги узилишлар сабабли кечикиш кузатилса, фойдаланувчи тўлов чекини қўллаб-қувватлаш ботига (<a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rully_uz_bot</a>) юбориши мумкин.</p>' +
+          '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);">Фаоллаштирилган ва фойдаланилган рақамли таълим хизматлари учун маблағ қайтарилмайди.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">5</span> <span>Ҳалол фойдаланиш ва интеллектуал мулк</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Интерфейс дизайни, дастурий код, AI Устоз шарҳлари ва махсус тайёрланган материаллар RULLY платформасининг интеллектуал мулки ҳисобланади. Хизмат фақат шахсий, нотижорий таълим мақсадида тақдим этилади.</p>' +
+          '    <p style="margin:0;">Тизим маълумотларини ботлар, скриптлар ёки парсерлар ёрдамида автоматик кўчириб олиш, хакерлик ҳужумлари ёки серверларга ортиқча юклама келтириб чиқариш қатъиян ман этилади. Қоидабузарлар тўлов қайтарилмасдан блокланади.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">6</span> <span>Қўллаб-қувватлаш ва алоқа</span>' +
+          '    </div>' +
+          '    <p style="margin:0;">Барча техник саволлар, тўлов бўйича мурожаатлар ёки таклифлар учун расмий Telegram ботимизга мурожаат қилинг: <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rully_uz_bot</a>.</p>' +
+          '  </div>' +
+          '</div>';
+      } else {
+        // uz_latn (default)
+        rulesHtml =
+          '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.6;color:var(--text-secondary);">' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">1</span> <span>Platformaning maqsadi va huquqiy maqomi</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">RULLY 2.0 — O‘zbekiston Respublikasida haydovchilik guvohnomasini olishga tayyorlanayotgan nomzodlar uchun mo‘ljallangan mustaqil interaktiv ta’lim platformasidir.</p>' +
+          '    <p style="margin:0 0 6px;">Barcha o‘quv materiallari, test savollari va tushuntirishlar O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 12-apreldagi 172-son qarori bilan tasdiqlangan Yo‘l Harakati Qoidalari (YHQ) hamda DYHXX VMQ №408 imtihon standartlari asosida tizimlashtirilgan.</p>' +
+          '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);"><strong style="color:var(--text-secondary);">Mas’uliyat chegarasi:</strong> RULLY mustaqil texnologik ta’limiy xizmat hisoblanadi, O‘zbekiston Respublikasi IIV DYHXX yoki boshqa davlat organlari bilan bevosita ma’muriy aloqaga ega emas va davlat nomidan guvohnoma berish vakolatiga ega emas. Rasmiy imtihonlar faqat vakolatli davlat imtihon markazlarida o‘tkaziladi.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">2</span> <span>Foydalanuvchi hisobi va xavfsizlik</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Platformada avtorizatsiya foydalanuvchining shaxsiy Telegram hisobi (Telegram WebApp ID) orqali amalga oshiriladi. Shaxsiy o‘rganish statistikasi, xatolar banki va PRO obuna faqat shu Telegram akkauntiga biriktiriladi.</p>' +
+          '    <p style="margin:0;">Foydalanuvchi o‘z qurilmasi va Telegram sessiyasi xavfsizligi uchun shaxsan javobgardir. Hisob ma’lumotlarini uchinchi shaxslarga berish yoki akkauntdan birgalikda foydalanish tavsiya etilmaydi.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">3</span> <span>Xizmat turlari va PRO obuna shartlari</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;"><strong>Bepul rejim (Freemium):</strong> Yangi o‘quvchilarga platforma imkoniyatlari bilan tanishish uchun 2 ta bepul to‘liq imtihon simulyatsiyasi hamda cheklangan biletlar bazasi beriladi.</p>' +
+          '    <p style="margin:0 0 6px;"><strong>PRO obuna imtiyozlari:</strong> Barcha 67 ta rasmiy bilet (1 327 ta savol), cheksiz DYHXX imtihonlari, AI Ustoz bilan har bir xatoni tahlil qilish, 100 tagacha savolli Test Konstruktori, Shpargalka va Zaif mavzular tahliliga to‘liq cheklovsiz kirish imkonini beradi.</p>' +
+          '    <p style="margin:0;color:var(--text-muted);font-size:11.5px;">Avtomatik to‘lov yechib olish (avto-spisanie) mavjud emas: obunani uzaytirish faqat foydalanuvchining o‘z xohishi bilan qo‘lda amalga oshiriladi.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">4</span> <span>To‘lovlar, faollashuv va qaytarish qoidalari</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">To‘lovlar milliy kartalar (Humo karta o‘tkazmasi orqali 1–3 soniyalik avtomatik identifikatsiya) hamda Telegram Stars orqali xavfsiz qabul qilinadi.</p>' +
+          '    <p style="margin:0 0 6px;">To‘lov tasdiqlangach PRO obuna zudlik bilan avtomatik yoqiladi. Tarmoqdagi uzilishlar sababli kechikish bo‘lsa, foydalanuvchi to‘lov chekini qo‘llab-quvvatlash botiga (<a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">@rully_uz_bot</a>) yuborishi mumkin.</p>' +
+          '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);">Faollashtirilgan va foydalanilgan raqamli ta’lim xizmatlari uchun mablag‘ qaytarilmaydi.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">5</span> <span>Halol foydalanish va intellektual mulk</span>' +
+          '    </div>' +
+          '    <p style="margin:0 0 6px;">Ilova dizayni, dasturiy kodi, savollar tahlili, AI Ustoz tushuntirishlari va materiallar RULLY platformasining intellektual mulki hisoblanadi. Xizmat faqat shaxsiy ta’lim olish maqsadida taqdim etiladi.</p>' +
+          '    <p style="margin:0;">Tizim ma’lumotlarini botlar yoki skriptlar orqali ko‘chirib olish (parsing), platformaga hujumlar uyushtirish yoki serverga asossiz yuklama berish qat’iyan man etiladi. Qoidabuzarlar to‘lov qaytarilmasdan bloklanadi.</p>' +
+          '  </div>' +
+          '  <div class="surface-card" style="padding:13px 15px;">' +
+          '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
+          '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">6</span> <span>Bog‘lanish va qo‘llab-quvvatlash</span>' +
+          '    </div>' +
+          '    <p style="margin:0;">Barcha texnik savollar, takliflar yoki to‘lovlar bo‘yicha rasmiy botimizga murojaat qiling: <a href="https://t.me/rully_uz_bot" target="_blank" rel="noopener" style="color:var(--brand-primary);font-weight:600;text-decoration:underline;">@rully_uz_bot</a>.</p>' +
+          '  </div>' +
+          '</div>';
+      }
+
+      bodyEl.innerHTML = rulesHtml;
     }
     R.openModal('info-modal');
   };
