@@ -129,7 +129,7 @@
     const ctxCard = drawerCtx
       ? '<div class="ai-context-banner" style="margin-bottom:8px;">' +
         '  <div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-        (R.safeUrl(drawerCtx.image_url) ? '<img src="' + R.escHtml(R.safeUrl(drawerCtx.image_url)) + '" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '') +
+        (R.safeUrl(drawerCtx.image_url) ? '<img src="' + R.escHtml(R.safeUrl(drawerCtx.image_url)) + '" alt="" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '') +
         '    <div style="min-width:0;"><div style="font-size:11px;font-weight:700;color:var(--color-primary);">' + R.escHtml(R.t('ai_context_attached')) + '</div><div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + R.escHtml(drawerCtx.question_text || '') + '</div></div>' +
         '  </div>' +
         '</div>'
@@ -453,7 +453,7 @@
       (ctx && R.safeUrl(ctx.image_url) !== undefined
         ? '<div class="ai-context-banner">' +
           '  <div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-          (R.safeUrl(ctx.image_url) ? '<img src="' + R.escHtml(R.safeUrl(ctx.image_url)) + '" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '') +
+          (R.safeUrl(ctx.image_url) ? '<img src="' + R.escHtml(R.safeUrl(ctx.image_url)) + '" alt="" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)" style="width:42px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '') +
           '    <div style="min-width:0;"><div style="font-size:11px;font-weight:700;color:var(--color-primary);">' + R.escHtml(R.t('ai_context_attached')) + '</div><div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + R.escHtml(ctx.question_text || '') + '</div></div>' +
           '  </div>' +
           '  <button type="button" class="btn btn-sm btn-ghost" id="ai-detach-ctx">' + R.icon('x', 'xs') + '</button>' +

@@ -110,6 +110,75 @@
     return '';
   };
 
+  /**
+   * Resilient multi-tier image fallback & auto-recovery engine:
+   * Tier 0: Primary source (/images/xxx.webp)
+   * Tier 1: jsDelivr High-Speed Edge CDN (Cloudflare/Fastly multi-CDN)
+   * Tier 2: GitHub Raw upstream repository
+   * Tier 3: Statically multi-CDN mirror
+   * Tier 4: Cache-busting recovery retry
+   * Tier 5: Interactive user-friendly reload button on network reconnection
+   */
+  R.handleImgError = function handleImgError(img) {
+    if (!img || img.__handlingError) return;
+    const step = Number(img.dataset.failoverStep || 0);
+    const origSrc = img.dataset.origSrc || img.getAttribute('src') || '';
+    if (!origSrc) return;
+
+    const cleanUrl = origSrc.split('#')[0].split('?')[0];
+    const filename = cleanUrl.split('/').pop();
+    if (!filename || !filename.includes('.')) return;
+
+    if (!img.dataset.origSrc) {
+      img.dataset.origSrc = origSrc;
+    }
+
+    if (step === 0) {
+      img.dataset.failoverStep = '1';
+      img.src = 'https://cdn.jsdelivr.net/gh/aralovv/Rully@main/data/images/original/' + filename;
+    } else if (step === 1) {
+      img.dataset.failoverStep = '2';
+      img.src = 'https://raw.githubusercontent.com/aralovv/Rully/main/data/images/original/' + filename;
+    } else if (step === 2) {
+      img.dataset.failoverStep = '3';
+      img.src = 'https://cdn.statically.io/gh/aralovv/Rully/main/data/images/original/' + filename;
+    } else if (step === 3) {
+      img.dataset.failoverStep = '4';
+      img.src = 'https://cdn.jsdelivr.net/gh/aralovv/Rully@main/data/images/original/' + filename + '?retry=' + Date.now();
+    } else {
+      img.__handlingError = true;
+      img.style.display = 'none';
+      const parent = img.parentElement;
+      if (parent && !parent.querySelector('.img-retry-card')) {
+        const retryCard = document.createElement('div');
+        retryCard.className = 'img-retry-card';
+        retryCard.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;cursor:pointer;color:var(--text-muted);font-size:12.5px;min-height:120px;';
+        retryCard.innerHTML = '<span style="font-size:26px;">🔄</span><span style="font-weight:600;">' +
+          R.escHtml(R.t('img_reload_prompt') || 'Rasm yuklanmadi. Qayta urinish uchun bosing') +
+          '</span>';
+        retryCard.addEventListener('click', function (e) {
+          e.stopPropagation();
+          retryCard.remove();
+          img.__handlingError = false;
+          img.dataset.failoverStep = '0';
+          img.style.display = '';
+          img.src = 'https://cdn.jsdelivr.net/gh/aralovv/Rully@main/data/images/original/' + filename + '?retry=' + Date.now();
+        });
+        parent.appendChild(retryCard);
+      }
+    }
+  };
+
+  R.handleImgLoad = function handleImgLoad(img) {
+    if (!img) return;
+    img.classList.add('img-loaded');
+    const parent = img.parentElement;
+    if (parent) {
+      const retryCard = parent.querySelector('.img-retry-card');
+      if (retryCard) retryCard.remove();
+    }
+  };
+
   R.safeRichHtml = function safeRichHtml(raw) {
     if (!raw) return '';
     try {

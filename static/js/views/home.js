@@ -274,7 +274,7 @@
         '    <span class="badge-pill badge-primary">' + R.escHtml(R.t('guest_diag_title')) + '</span>' +
         '    <span class="badge-pill badge-neutral font-mono">' + (diag.index + 1) + ' / ' + qs.length + '</span>' +
         '  </div>' +
-        (imgUrl ? '<div class="quiz-media-frame" style="margin-bottom:10px;max-height:200px;"><img src="' + R.escHtml(imgUrl) + '" alt="Diagnostika"></div>' : '') +
+        (imgUrl ? '<div class="quiz-media-frame" style="margin-bottom:10px;max-height:200px;"><img src="' + R.escHtml(imgUrl) + '" alt="Diagnostika" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)"></div>' : '') +
         '  <p style="font-weight:700;font-size:14.5px;margin-bottom:10px;">' + R.escHtml(q.question_text) + '</p>' +
         '  <div class="options-stack">' +
         (q.options || []).map(function (o) {

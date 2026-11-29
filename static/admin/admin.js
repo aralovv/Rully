@@ -46,6 +46,23 @@
     return '';
   }
 
+  window.handleAdminImgError = function (img) {
+    if (!img) return;
+    const step = Number(img.dataset.failoverStep || 0);
+    const origSrc = img.dataset.origSrc || img.getAttribute('src') || '';
+    if (!origSrc) return;
+    const filename = origSrc.split('#')[0].split('?')[0].split('/').pop();
+    if (!filename || !filename.includes('.')) return;
+    if (!img.dataset.origSrc) img.dataset.origSrc = origSrc;
+    if (step === 0) {
+      img.dataset.failoverStep = '1';
+      img.src = 'https://cdn.jsdelivr.net/gh/aralovv/Rully@main/data/images/original/' + filename;
+    } else if (step === 1) {
+      img.dataset.failoverStep = '2';
+      img.src = 'https://raw.githubusercontent.com/aralovv/Rully@main/data/images/original/' + filename;
+    }
+  };
+
   function sanitizeTelegramPreviewHtml(raw) {
     if (!raw || !raw.trim()) return '<i>Xabar matni kiritilmagan...</i>';
     try {
@@ -1092,7 +1109,7 @@
           </div>
         `).join('');
         const imgUrl = safeUrl(q.image_src);
-        const imgHtml = imgUrl ? `<img src="${escapeHtml(imgUrl)}" class="staged-image-preview ed-thumb-img" alt="Savol rasmi" data-action="open-image" data-url="${escapeHtml(imgUrl)}">` : '';
+        const imgHtml = imgUrl ? `<img src="${escapeHtml(imgUrl)}" class="staged-image-preview ed-thumb-img" alt="Savol rasmi" onerror="handleAdminImgError(this)" data-action="open-image" data-url="${escapeHtml(imgUrl)}">` : '';
         const changeBadge = q.change_type === 'AMENDMENT'
           ? '<span class="badge badge-amber text-[10px]">JAVOB TUZATISH</span>'
           : '<span class="badge badge-emerald text-[10px]">YANGI SAVOL</span>';
@@ -1281,7 +1298,7 @@
               <div class="text-[11px] text-muted">${escapeHtml(item.source_type || 'AUDIT_FLAG')} • #${escapeHtml(item.id)}</div>
             </div>
 
-            ${imgUrl ? `<div><img src="${escapeHtml(imgUrl)}" class="ed-thumb-img" alt="Savol rasmi" data-action="open-image" data-url="${escapeHtml(imgUrl)}"></div>` : ''}
+            ${imgUrl ? `<div><img src="${escapeHtml(imgUrl)}" class="ed-thumb-img" alt="Savol rasmi" onerror="handleAdminImgError(this)" data-action="open-image" data-url="${escapeHtml(imgUrl)}"></div>` : ''}
 
             <div class="text-xs text-slate-200 leading-relaxed">${escapeHtml(uzLatnQ)}</div>
 
@@ -1327,7 +1344,7 @@
     if (visBox && (imgUrl || opts.length)) {
       visBox.style.display = 'block';
       visBox.innerHTML = `
-        ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" class="ed-thumb-img" alt="Savol rasmi">` : ''}
+        ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" class="ed-thumb-img" alt="Savol rasmi" onerror="handleAdminImgError(this)">` : ''}
         ${opts.map(o => `<div class="text-[11px] ${o.is_correct ? 'text-emerald font-bold' : 'text-slate-400'}">${escapeHtml(o.key)}) ${escapeHtml(o.text_uz_latn || '')} ${o.is_correct ? '✓' : ''}</div>`).join('')}
       `;
     } else if (visBox) {

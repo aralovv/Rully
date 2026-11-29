@@ -37,7 +37,7 @@ _CSP_USER_MINIAPP = (
     "script-src 'self' https://telegram.org; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com data:; "
-    "img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://t.me https://*.telegram.org; "
+    "img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://cdn.statically.io https://t.me https://*.telegram.org; "
     "connect-src 'self' https://rully-three.vercel.app https://rully-app.onrender.com https://cdn.jsdelivr.net; "
     "frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org https://t.me; "
     "base-uri 'self'; form-action 'self'; object-src 'none'"
@@ -47,7 +47,7 @@ _CSP_ADMIN_PANEL = (
     "script-src 'self'; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com data:; "
-    "img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; "
+    "img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://cdn.statically.io; "
     "connect-src 'self' https://rully-three.vercel.app https://rully-app.onrender.com; "
     "frame-ancestors 'none'; "
     "base-uri 'self'; form-action 'self'; object-src 'none'"
@@ -467,41 +467,67 @@ def create_app(public_only: Optional[bool] = None) -> FastAPI:
     if not use_public_split:
         _attach_admin_routers(application)
 
-    # Serve & Proxy Images with Local + Remote Fallback & Edge Caching
+    # Serve & Proxy Images with Multi-Tier Local + CDN Fallback & Edge Caching
     images_dir = os.path.abspath("data/images/original")
 
     @application.get("/images/{filename}")
-    async def serve_image(filename: str):
+    @application.head("/images/{filename}")
+    async def serve_image(filename: str, request: Request):
         """
         High-resiliency image delivery endpoint:
         1. Returns local file if present on disk with immutable caching.
-        2. In serverless environments (e.g. Vercel), proxies from GitHub Raw with 1-year immutable edge caching.
+        2. In serverless environments (e.g. Vercel), proxies with tiered fallback:
+           Tier A: jsDelivr Global Edge CDN (fastest, global edge caching, zero rate limits)
+           Tier B: GitHub Raw Fallback
+           Tier C: Statically CDN Fallback
+        3. Supports HEAD requests to prevent 405 Method Not Allowed.
+        4. Injects 1-year immutable edge and browser cache headers.
         """
-        clean_name = os.path.basename(filename.replace("\\", "/"))
+        clean_name = os.path.basename(filename.replace("\\", "/")).split("?")[0].split("#")[0]
         local_path = os.path.join(images_dir, clean_name)
+
+        cache_headers = {
+            "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        }
+
         if os.path.exists(local_path):
+            if request.method == "HEAD":
+                return Response(status_code=200, media_type="image/webp", headers=cache_headers)
             return FileResponse(
                 local_path,
                 media_type="image/webp",
-                headers={"Cache-Control": "public, max-age=31536000, immutable"}
+                headers=cache_headers,
             )
 
-        gh_raw_url = f"https://raw.githubusercontent.com/aralovv/Rully/main/data/images/original/{clean_name}"
+        # Multi-tier remote proxy fallback
+        upstream_sources = [
+            ("cdn-jsdelivr", f"https://cdn.jsdelivr.net/gh/aralovv/Rully@main/data/images/original/{clean_name}", 3.5),
+            ("github-raw", f"https://raw.githubusercontent.com/aralovv/Rully/main/data/images/original/{clean_name}", 4.0),
+            ("statically-cdn", f"https://cdn.statically.io/gh/aralovv/Rully/main/data/images/original/{clean_name}", 3.0),
+        ]
+
         try:
             import httpx
-            async with httpx.AsyncClient(timeout=8.0) as client:
-                resp = await client.get(gh_raw_url)
-                if resp.status_code == 200:
-                    return Response(
-                        content=resp.content,
-                        media_type="image/webp",
-                        headers={
-                            "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
-                            "X-Proxy-Source": "github-raw"
-                        }
-                    )
+            async with httpx.AsyncClient(follow_redirects=True) as client:
+                for source_name, url, timeout_sec in upstream_sources:
+                    try:
+                        resp = await client.get(url, timeout=timeout_sec)
+                        if resp.status_code == 200 and resp.content:
+                            headers = dict(cache_headers)
+                            headers["X-Proxy-Source"] = source_name
+                            if request.method == "HEAD":
+                                return Response(status_code=200, media_type="image/webp", headers=headers)
+                            return Response(
+                                content=resp.content,
+                                media_type="image/webp",
+                                headers=headers,
+                            )
+                    except Exception as src_err:
+                        logger.debug(f"Image {clean_name} proxy attempt failed from {source_name}: {src_err}")
+                        continue
         except Exception as e:
-            logger.warning(f"Failed to fetch image {clean_name} from GitHub Raw: {e}")
+            logger.warning(f"Failed to fetch image {clean_name} from remote upstream sources: {e}")
 
         return Response(status_code=404, content="Image not found")
 

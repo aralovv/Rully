@@ -284,7 +284,7 @@
       '<article class="surface-card quiz-stage-card">' +
       '  <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">' + R.escHtml(modeLabel) + '</div>' +
       (q.image_url
-        ? '<div class="quiz-media-frame" id="quiz-media-zoom"><img src="' + R.escHtml(q.image_url) + '" alt="Traffic sign or intersection"><span class="media-zoom-btn">' + R.icon('zoomIn', 'sm') + '</span></div>'
+        ? '<div class="quiz-media-frame" id="quiz-media-zoom"><img src="' + R.escHtml(q.image_url) + '" alt="Traffic sign or intersection" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)"><span class="media-zoom-btn">' + R.icon('zoomIn', 'sm') + '</span></div>'
         : '') +
       '  <h2 class="quiz-question-text">' + R.escHtml(q.question_text) + '</h2>' +
       '  <div class="options-stack">' + optionsHtml + '</div>' +
@@ -345,6 +345,24 @@
         R.renderQuizQuestion();
       });
     });
+
+    // Intelligent background image preloader (0-latency instant transitions)
+    if (qz.questions && qz.questions.length) {
+      for (let offset = 1; offset <= 2; offset++) {
+        const nextQ = qz.questions[qz.currentIndex + offset];
+        if (nextQ && nextQ.image_url) {
+          const preImg = new Image();
+          preImg.onerror = function () {
+            const cleanUrl = nextQ.image_url.split('#')[0].split('?')[0];
+            const fn = cleanUrl.split('/').pop();
+            if (fn && fn.includes('.')) {
+              new Image().src = 'https://cdn.jsdelivr.net/gh/aralovv/Rully@main/data/images/original/' + fn;
+            }
+          };
+          preImg.src = nextQ.image_url;
+        }
+      }
+    }
 
     root.querySelectorAll('[data-srs-rate]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
@@ -574,7 +592,7 @@
                 '  <span class="font-mono" style="font-weight:700;font-size:12.5px;">#' + it.index + ' • ' + R.escHtml(it.category_name || '') + '</span>' +
                 tag +
                 '</div>' +
-                (it.image_url ? '<div class="quiz-media-frame" style="margin-bottom:8px;min-height:120px;max-height:190px;"><img src="' + R.escHtml(it.image_url) + '" alt="" loading="lazy"></div>' : '') +
+                (it.image_url ? '<div class="quiz-media-frame" style="margin-bottom:8px;min-height:120px;max-height:190px;"><img src="' + R.escHtml(it.image_url) + '" alt="" loading="lazy" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)"></div>' : '') +
                 '<p style="font-weight:700;font-size:13.5px;margin-bottom:8px;">' + R.escHtml(it.question_text) + '</p>' +
                 '<div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:6px;">' +
                 (it.selected_key ? R.escHtml(R.t('ticket_in_progress')) + ': <b>' + R.escHtml(it.selected_key) + '</b> • ' : '') +

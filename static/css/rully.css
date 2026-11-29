@@ -1960,6 +1960,25 @@ body.telegram-fullscreen.focus-mode .main-workspace {
   height: auto;
   object-fit: contain;
   border-radius: 8px;
+  transition: opacity 0.22s ease-in-out;
+}
+
+.quiz-media-frame img:not(.img-loaded) {
+  opacity: 0.92;
+}
+
+.quiz-media-frame img.img-loaded {
+  opacity: 1;
+}
+
+.img-retry-card {
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.15s ease;
+}
+
+.img-retry-card:active {
+  transform: scale(0.97);
 }
 
 .media-zoom-btn {

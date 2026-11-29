@@ -13,7 +13,7 @@
   <title>RULLY — O‘zbekiston Haydovchilik Imtihoni 3.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/static/css/rully.css?v=10.1.6">
+  <link rel="stylesheet" href="/static/css/rully.css?v=10.1.7">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -299,7 +299,7 @@
         <button type="button" class="icon-pill-btn" data-close-modal="image-lightbox-modal" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" style="align-items:center;">
-        <img id="lightbox-img" src="" alt="Zoomed road sign diagram" style="max-width:100%;max-height:70dvh;object-fit:contain;border-radius:12px;">
+        <img id="lightbox-img" src="" alt="Zoomed road sign diagram" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)" style="max-width:100%;max-height:70dvh;object-fit:contain;border-radius:12px;">
       </div>
     </div>
   </div>
@@ -357,21 +357,21 @@
 
   <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
 
-  <!-- Modular Application Scripts (with required defer attributes & ?v=10.1.6 cache-busting) -->
-  <script defer src="/static/js/icons.js?v=10.1.6"></script>
-  <script defer src="/static/js/translations.js?v=10.1.6"></script>
-  <script defer src="/static/js/cheatsheet_data.js?v=10.1.6"></script>
-  <script defer src="/static/js/core/state.js?v=10.1.6"></script>
-  <script defer src="/static/js/core/theme.js?v=10.1.6"></script>
-  <script defer src="/static/js/core/hud.js?v=10.1.6"></script>
-  <script defer src="/static/js/core/api.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/reference.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/home.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/prepare.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/quiz.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/amaliy.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/ai.js?v=10.1.6"></script>
-  <script defer src="/static/js/views/profile.js?v=10.1.6"></script>
-  <script defer src="/static/js/app.js?v=10.1.6"></script>
+  <!-- Modular Application Scripts (with required defer attributes & ?v=10.1.7 cache-busting) -->
+  <script defer src="/static/js/icons.js?v=10.1.7"></script>
+  <script defer src="/static/js/translations.js?v=10.1.7"></script>
+  <script defer src="/static/js/cheatsheet_data.js?v=10.1.7"></script>
+  <script defer src="/static/js/core/state.js?v=10.1.7"></script>
+  <script defer src="/static/js/core/theme.js?v=10.1.7"></script>
+  <script defer src="/static/js/core/hud.js?v=10.1.7"></script>
+  <script defer src="/static/js/core/api.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/reference.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/home.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/prepare.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/quiz.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/amaliy.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/ai.js?v=10.1.7"></script>
+  <script defer src="/static/js/views/profile.js?v=10.1.7"></script>
+  <script defer src="/static/js/app.js?v=10.1.7"></script>
 </body>
 </html>

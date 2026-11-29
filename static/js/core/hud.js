@@ -87,7 +87,13 @@
   R.openLightbox = function (src, caption) {
     const img = document.getElementById('lightbox-img');
     const cap = document.getElementById('lightbox-caption');
-    if (img) img.src = src;
+    if (img) {
+      img.dataset.failoverStep = '0';
+      img.dataset.origSrc = src;
+      img.onerror = function () { R.handleImgError(this); };
+      img.onload = function () { R.handleImgLoad(this); };
+      img.src = src;
+    }
     if (cap) cap.textContent = caption || '';
     R.openModal('image-lightbox-modal');
   };
@@ -305,7 +311,7 @@
     // Media / Image (if present)
     if (q.image_url) {
       html += '<div class="quiz-media-frame" style="max-height:240px;margin-bottom:12px;cursor:zoom-in;position:relative;" id="qdm-zoom-img">' +
-        '<img src="' + R.escHtml(R.safeUrl(q.image_url)) + '" alt="Question diagram" style="max-height:230px;width:100%;object-fit:contain;border-radius:10px;">' +
+        '<img src="' + R.escHtml(R.safeUrl(q.image_url)) + '" alt="Question diagram" onerror="R.handleImgError(this)" onload="R.handleImgLoad(this)" style="max-height:230px;width:100%;object-fit:contain;border-radius:10px;">' +
         '<span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;display:flex;align-items:center;gap:4px;">' +
           R.icon('zoomIn', 'xs') + ' ' + R.escHtml(R.t('btn_view') || 'Kattalashtirish') +
         '</span>' +
