@@ -228,14 +228,14 @@
       if (titleEl) titleEl.textContent = R.t('changelog_modal_title');
       bodyEl.innerHTML =
         '<div class="surface-card">' +
-        '  <span class="badge-pill badge-emerald">RULLY 2.0</span>' +
+        '  <span class="badge-pill badge-emerald">RULLY 3.0</span>' +
         '  <ul style="padding-left:18px;margin-top:8px;font-size:13px;line-height:1.6;">' +
-        '    <li>Yorug‘ (Daylight Road) va Tungi (Midnight Asphalt) dual dizayn tizimi</li>' +
-        '    <li>Kompyuter (Sidebar Bento) va Mobil moslashuvchan arxitektura</li>' +
-        '    <li>67 ta tizimli biletlar (#01–#67) barcha 1 327 ta savol bo‘yicha</li>' +
-        '    <li>Aqlli moslashuvchan mashq va Zaif mavzular analitikasi</li>' +
-        '    <li>Har bir javob va xatodan AI Ustozga kontekstli o‘tish</li>' +
-        '    <li>Topshirilgan imtihonlarni savolma-savol ko‘rib chiqish</li>' +
+        '    <li>RULLY 3.0: Yagona fokusli kunlik ta’lim va shaffof tayyorgarlik indeksi</li>' +
+        '    <li>Active Mistake Lab: SM-2 oraliq takrorlashga asoslangan intellektual xatolar laboratoriyasi</li>' +
+        '    <li>67 ta rasmiy biletlar (#01–#67) barcha 1 327 ta savol bo‘yicha vizual yo‘l xaritasi</li>' +
+        '    <li>41 ta YHQ toifasi bo‘yicha bilim darajasi va zaif mavzular tahlili</li>' +
+        '    <li>Savol ichidagi kontekstli AI Ustoz (Gemini 2.5 Flash) va jonli repetitor</li>' +
+        '    <li>Rasmiy Davlat Imtihoni 25 daqiqalik simulyatori (2 ta xato limiti bilan)</li>' +
         '  </ul>' +
         '</div>';
     } else {
@@ -250,7 +250,7 @@
           '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">1</span> <span>Назначение и правовой статус</span>' +
           '    </div>' +
-          '    <p style="margin:0 0 6px;">RULLY 2.0 — независимая интерактивная образовательная платформа для эффективной подготовки кандидатов в водители к теоретическому экзамену на получение водительского удостоверения в Республике Узбекистан.</p>' +
+          '    <p style="margin:0 0 6px;">RULLY 3.0 — независимая интерактивная образовательная платформа для эффективной подготовки кандидатов в водители к теоретическому экзамену на получение водительского удостоверения в Республике Узбекистан.</p>' +
           '    <p style="margin:0 0 6px;">Все материалы и тесты составлены на основе действующих Правил дорожного движения (ПКМ РУз №172 от 12.04.2022 г.) и квалификационных стандартов СБДД МВД РУз (ПКМ №408).</p>' +
           '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);"><strong style="color:var(--text-secondary);">Отказ от ответственности:</strong> RULLY является самостоятельным технологическим образовательным сервисом, не представляет государственные органы и не уполномочен выдавать водительские права. Официальный прием экзаменов осуществляется исключительно государственными центрами СБДД.</p>' +
           '  </div>' +
@@ -298,7 +298,7 @@
           '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">1</span> <span>Платформанинг мақсади ва ҳуқуқий мақоми</span>' +
           '    </div>' +
-          '    <p style="margin:0 0 6px;">RULLY 2.0 — Ўзбекистон Республикасида ҳайдовчилик гувоҳномасини олишга тайёрланаётган номзодлар учун мўлжалланган мустақил интерактив таълим платформасидир.</p>' +
+          '    <p style="margin:0 0 6px;">RULLY 3.0 — Ўзбекистон Республикасида ҳайдовчилик гувоҳномасини олишга тайёрланаётган номзодлар учун мўлжалланган мустақил интерактив таълим платформасидир.</p>' +
           '    <p style="margin:0 0 6px;">Ўқув материаллари, тест саволлари ва изоҳлар Ўзбекистон Республикаси Вазирлар Маҳкамасининг 2022 йил 12 апрелдаги 172-сон қарори билан тасдиқланган Йўл Ҳаракати Қоидалари (ЙҲҚ) ҳамда ДЙҲХХ ВМҚ №408 малака имтиҳон стандартлари асосида тизимлаштирилган.</p>' +
           '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);"><strong style="color:var(--text-secondary);">Масъулият чегараси:</strong> RULLY мустақил технологик таълим маҳсулоти бўлиб, Ўзбекистон Республикаси ИИВ ДЙҲХХ ёки бошқа давлат органлари билан маъмурий алоқага эга эмас ҳамда гувоҳнома бериш ваколатига эга эмас. Расмий имтиҳонлар фақат ваколатли давлат имтиҳон марказларида ўтказилади.</p>' +
           '  </div>' +
@@ -347,7 +347,7 @@
           '    <div style="font-weight:700;color:var(--text-primary);font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' +
           '      <span class="badge-pill badge-primary" style="font-size:10px;padding:2px 6px;">1</span> <span>Platformaning maqsadi va huquqiy maqomi</span>' +
           '    </div>' +
-          '    <p style="margin:0 0 6px;">RULLY 2.0 — O‘zbekiston Respublikasida haydovchilik guvohnomasini olishga tayyorlanayotgan nomzodlar uchun mo‘ljallangan mustaqil interaktiv ta’lim platformasidir.</p>' +
+          '    <p style="margin:0 0 6px;">RULLY 3.0 — O‘zbekiston Respublikasida haydovchilik guvohnomasini olishga tayyorlanayotgan nomzodlar uchun mo‘ljallangan mustaqil interaktiv ta’lim platformasidir.</p>' +
           '    <p style="margin:0 0 6px;">Barcha o‘quv materiallari, test savollari va tushuntirishlar O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 12-apreldagi 172-son qarori bilan tasdiqlangan Yo‘l Harakati Qoidalari (YHQ) hamda DYHXX VMQ №408 imtihon standartlari asosida tizimlashtirilgan.</p>' +
           '    <p style="margin:0;font-size:11.5px;color:var(--text-muted);"><strong style="color:var(--text-secondary);">Mas’uliyat chegarasi:</strong> RULLY mustaqil texnologik ta’limiy xizmat hisoblanadi, O‘zbekiston Respublikasi IIV DYHXX yoki boshqa davlat organlari bilan bevosita ma’muriy aloqaga ega emas va davlat nomidan guvohnoma berish vakolatiga ega emas. Rasmiy imtihonlar faqat vakolatli davlat imtihon markazlarida o‘tkaziladi.</p>' +
           '  </div>' +
@@ -566,7 +566,7 @@
       '    <span style="font-weight:600;">' + R.escHtml(R.t('rules_tile_title')) + '</span>' + R.icon('chevronRight', 'sm') +
       '  </button>' +
       '  <button type="button" class="data-row-card card-interactive" id="prof-changelog-btn" style="width:100%;">' +
-      '    <span style="font-weight:600;">RULLY 2.0</span>' + R.icon('chevronRight', 'sm') +
+      '    <span style="font-weight:600;">RULLY 3.0</span>' + R.icon('chevronRight', 'sm') +
       '  </button>' +
       '</div>';
 
